@@ -76,10 +76,10 @@ def limpiar(t):
 def _vacia(k, titulo):
     return {"key": k, "titulo": titulo, "duracion": None, "clasificacion": None,
             "genero": None, "director": None, "elenco": None, "sinopsis": None,
-            "origen": None, "anio": None, "original": None, "cines": {}}
+            "origen": None, "anio": None, "original": None, "tipo": "pelicula", "cines": {}}
 
 
-ORDEN_FUENTES = ("cinemark", "atlas", "unica", "multiplex", "showcase")
+ORDEN_FUENTES = ("cinemark", "atlas", "unica", "multiplex", "showcase", "linda")
 
 
 def _cinemark(slot, sala, datos, fichas_ck, dias):
@@ -214,6 +214,43 @@ def _multiplex(slot, sala, datos, dias, hoy):
             rows.sort(key=lambda r: (horaComparable(r["h"]), r["fmt"], r["lang"]))
 
 
+def _linda(slot, sala, datos, dias):
+    """Eventos de Linda (ya en hora de BA, ver sources/linda.py). Un evento es un `ciclo` con clave
+    propia `linda:<slug>` (no se busca en TMDb), salvo que traiga una única ficha (película directa) o
+    que el desglose de `componentes` identifique la película de una función (función de esa película,
+    marcada con `ciclo`). Las funciones sin película quedan en el ciclo. Solo entra la ventana."""
+    cine = sala["id"]
+    for ev in datos:
+        for fn in ev["funciones"]:
+            if fn["dia"] not in dias:
+                continue
+            fila = {"h": fn["h"], "fmt": "", "lang": ""}
+            if ev.get("unica"):
+                u = ev["unica"]
+                f = slot(clave(u["titulo"]), u["titulo"])
+                f["director"] = f["director"] or u.get("director")
+                f["anio"] = f["anio"] or u.get("anio")
+            elif fn.get("p"):
+                p = fn["p"]
+                f = slot(clave(p["titulo"]), p["titulo"])
+                f["director"] = f["director"] or p.get("director")
+                f["anio"] = f["anio"] or p.get("anio")
+                f["original"] = f["original"] or p.get("original")
+                fila["ciclo"] = ev["titulo"]
+                f.setdefault("ciclo", ev["titulo"])
+                f.setdefault("ciclo_url", ev.get("url"))
+            else:
+                f = slot("linda:" + ev["slug"], ev["titulo"])
+                f["tipo"] = "ciclo"
+                f["sinopsis"] = f["sinopsis"] or ev.get("sinopsis") or None
+                f["url"] = ev.get("url")
+                f["entradas"] = ev.get("entradas")
+            f["cines"].setdefault(cine, {}).setdefault(fn["dia"], []).append(fila)
+    for f in list(slot.films.values()):
+        for rows in f["cines"].get(cine, {}).values():
+            rows.sort(key=lambda r: horaComparable(r["h"]))
+
+
 def horaComparable(h):
     """Minutos del día; 00:00-04:59 cuentan como 24-28 h (trasnoche), igual que en la plantilla."""
     hh, mm = (int(x) for x in h.split(":")[:2])
@@ -229,7 +266,7 @@ def _despachar(sala):
     f, modo = sala["fuente"], (sala.get("cfg") or {}).get("modo")
     tabla = {("cinemark", None): "cinemark", ("atlas", None): "atlas",
              ("unica", "semanal"): "unica_semanal", ("unica", "diario"): "unica_diario",
-             ("multiplex", None): "multiplex", ("showcase", None): "showcase"}
+             ("multiplex", None): "multiplex", ("showcase", None): "showcase", ("linda", None): "linda"}
     try:
         return tabla[(f, modo)]
     except KeyError:
@@ -271,6 +308,8 @@ def construir(crudos, fichas_ck, dias, hoy=None):
                 _multiplex(slot, sala, datos, dias, hoy)
             elif tipo == "showcase":
                 _showcase(slot, sala, datos, dias, hoy)
+            elif tipo == "linda":
+                _linda(slot, sala, datos, dias)
 
     for f in films.values():
         for campo in ("sinopsis", "director", "elenco", "genero"):

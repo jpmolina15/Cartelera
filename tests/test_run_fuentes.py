@@ -45,6 +45,7 @@ class TestRunFuentes(unittest.TestCase):
                                             "lang": "D", "titulo": "Peli Multiplex", "id": "1"}]
             if cfg["complejo"] == "Multiplex Belgrano" else [],
             "showcase": lambda cfg, hoy: [{"titulo": "Peli Showcase", "funciones": [{"h": "20:00", "fmt": "", "lang": "S"}]}],
+            "linda": lambda cfg, hoy: [],
         }
         base.update(cambios)
         return base

@@ -341,5 +341,81 @@
   "alcance": "dia",
   "cobertura": "parcial",
   "activa": true
+ },
+ {
+  "id": "sala-lugones",
+  "nombre": "Sala Leopoldo Lugones (Teatro San Martín)",
+  "corto": "Sala Lugones",
+  "cadena": "autor",
+  "direccion": "Av. Corrientes 1530",
+  "barrio": "San Nicolás",
+  "comuna": 1,
+  "lat": -34.6042656,
+  "lon": -58.38851565,
+  "fuente": "linda",
+  "cfg": {
+   "sede": "Teatro San Martín"
+  },
+  "url": "https://complejoteatral.gob.ar/sala/sala-leopoldo-lugones/",
+  "activa": true,
+  "alcance": "semana",
+  "cobertura": "completa"
+ },
+ {
+  "id": "malba-cine",
+  "nombre": "MALBA Cine",
+  "corto": "MALBA Cine",
+  "cadena": "autor",
+  "direccion": "Av. Pres. Figueroa Alcorta 3415",
+  "barrio": "Palermo",
+  "comuna": 14,
+  "lat": -34.57723468,
+  "lon": -58.40364211,
+  "fuente": "linda",
+  "cfg": {
+   "sede": "Malba"
+  },
+  "url": "https://malba.org.ar/cine/",
+  "activa": true,
+  "alcance": "semana",
+  "cobertura": "parcial"
+ },
+ {
+  "id": "cc-recoleta",
+  "nombre": "Centro Cultural Recoleta",
+  "corto": "CC Recoleta",
+  "cadena": "autor",
+  "direccion": "Junín 1930",
+  "barrio": "Recoleta",
+  "comuna": 2,
+  "lat": -34.5862881,
+  "lon": -58.39152887,
+  "fuente": "linda",
+  "cfg": {
+   "sede": "Centro Cultural Recoleta"
+  },
+  "url": "https://centroculturalrecoleta.org/",
+  "activa": true,
+  "alcance": "semana",
+  "cobertura": "completa"
+ },
+ {
+  "id": "cc-25-de-mayo",
+  "nombre": "Centro Cultural 25 de Mayo",
+  "corto": "CC 25 de Mayo",
+  "cadena": "autor",
+  "direccion": "Av. Triunvirato 4444",
+  "barrio": "Villa Urquiza",
+  "comuna": 12,
+  "lat": -34.5761971,
+  "lon": -58.48359263,
+  "fuente": "linda",
+  "cfg": {
+   "sede": "Centro Cultural 25 de Mayo"
+  },
+  "url": "https://cc25.org/",
+  "activa": true,
+  "alcance": "semana",
+  "cobertura": "completa"
  }
 ]

@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from carteleras import http, tmdb, unify
 from carteleras import salas as salas_mod
 from carteleras.render import render
-from carteleras.sources import atlas, cinemark, multiplex, rt, showcase, unica
+from carteleras.sources import atlas, cinemark, linda, multiplex, rt, showcase, unica
 
 RAIZ = pathlib.Path(__file__).resolve().parent
 VENTANA = 5  # dias: la fecha de Buenos Aires de la corrida + 4
@@ -35,7 +35,9 @@ RELEVAR = {"cinemark": lambda cfg, hoy: cinemark.funciones(cfg["slug"]),
            "atlas": lambda cfg, hoy: atlas.cartelera(complejo=cfg["complejo"]),
            "unica": _unica,
            "multiplex": lambda cfg, hoy: multiplex.cartelera(cfg["complejo"], cfg.get("url", multiplex.URL)),
-           "showcase": lambda cfg, hoy: showcase.cartelera(cfg.get("url", showcase.URL))}
+           "showcase": lambda cfg, hoy: showcase.cartelera(cfg.get("url", showcase.URL)),
+           # Linda se pide una sola vez por corrida (linda.todos memoriza); cada sala toma los de su sede.
+           "linda": lambda cfg, hoy: linda.de_sede(linda.todos(tz_ba()), cfg["sede"])}
 
 
 def vacio(sala):
@@ -47,6 +49,31 @@ def vacio(sala):
             return {"encabezado": None, "peliculas": []}
         return {"cerrado_hoy": False, "peliculas": []}
     return []
+
+
+def resumen_linda(salas, films):
+    """Línea de resumen de Linda y avisos (lista). (texto, avisos) o (None, [])."""
+    cfgs = [s for s in salas if s["fuente"] == "linda"]
+    if not cfgs or "r" not in linda._MEMO:
+        return None, []
+    r = linda._MEMO["r"]
+    sedes = [s["cfg"]["sede"] for s in cfgs]
+    sin = linda.sin_sala(r, sedes)
+    ids = {s["id"] for s in cfgs}
+    ciclos = [f for f in films.values() if f.get("tipo") == "ciclo"]
+    desg = [f for f in films.values() if f.get("tipo") != "ciclo" and f.get("ciclo")]
+    directas = [f for f in films.values() if f.get("tipo") != "ciclo" and not f.get("ciclo") and set(f["cines"]) & ids
+                and all(c in ids for c in f["cines"])]
+    nf = lambda fl: sum(len(h) for f in fl for c, dias in f["cines"].items() if c in ids for h in dias.values())
+    txt = (f"linda: eventos_cine={r['cine']} recibidos={r['recibidos']}/{r['total']} ciclos={len(ciclos)} "
+           f"funciones_ciclo={nf(ciclos)} peliculas_desglosadas={len(desg)} funciones_desglose={nf(desg)} "
+           f"peliculas_directas={len(directas)} funciones_directas={nf(directas)}")
+    avisos = []
+    if not linda.completo(r):
+        avisos.append("ATENCION linda_incompleta")
+    if sin:
+        txt += " linda_sin_sala=" + ",".join(f"{k}({n})" for k, n in sorted(sin.items()))
+    return txt, avisos
 
 
 def hay_datos(sala, datos):
@@ -160,6 +187,7 @@ def main():
 
     films = unify.construir(crudos, fichas, dias, hoy.isoformat())
 
+    peliculas = {k: f for k, f in films.items() if f.get("tipo") != "ciclo"}  # los ciclos no van a TMDb ni a RT
     for f in films.values():
         f["score"] = f["tmdb"] = f["match"] = f["verif"] = None
         f["tmdb_id"] = f["titulo_original"] = f["titulo_local"] = None
@@ -173,7 +201,7 @@ def main():
             print("ATENCION sin_clave=tmdb", file=sys.stderr)
         print("buscando datos y puntajes en TMDb (API)...", flush=True)
         cache = tmdb.cargar_cache(args.cache_tmdb)
-        res, tstats = tmdb.resolver(films, cache, token)
+        res, tstats = tmdb.resolver(peliculas, cache, token)
         if tstats["invalido"]:
             print("ATENCION clave_invalida=tmdb", file=sys.stderr)
         for k, v in res.items():
@@ -190,7 +218,7 @@ def main():
                 print("DIAG " + linea)
         print("buscando puntajes en Rotten Tomatoes...", flush=True)
         with ThreadPoolExecutor(max_workers=4) as ex:
-            claves = list(films)
+            claves = list(peliculas)
             for k, v in zip(claves, ex.map(lambda x: rt.puntaje(films[x]), claves)):
                 if v:
                     films[k].update(rt=v["critica"], rt_pub=v["publico"], rt_url=v["url"])
@@ -226,7 +254,7 @@ def main():
     con_puntaje = sum(1 for f in films.values() if f.get("score"))
     con_rt = sum(1 for f in films.values() if f.get("rt") is not None)
     print("\n--- resumen ---")
-    print(f"dias={dias[0]}..{dias[-1]} peliculas={len(films)} "
+    print(f"dias={dias[0]}..{dias[-1]} peliculas={len(peliculas)} ciclos={len(films) - len(peliculas)} "
           f"tmdb={con_puntaje} rt={con_rt}")
     if tstats:
         print(f"tmdb_id={tstats['con_id']}/{tstats['total']} verificadas={tstats['verificadas']} "
@@ -238,6 +266,9 @@ def main():
         c = sala["id"]
         print(f"{c}={por_sala[c]} dias={len(dias_sala[c])} alcance={sala['alcance']} "
               f"cobertura={sala['cobertura']} fuente={sala['fuente']}")
+    txt_linda, avisos_linda = resumen_linda(efectivas, films)
+    if txt_linda:
+        print(txt_linda)
     if cerradas:
         print("cerrado_hoy=" + ",".join(cerradas))
     print(f"html={args.salida} bytes={n}")
@@ -250,11 +281,13 @@ def main():
     print(f"pedidos_http={http.PEDIDOS} duracion={time.time() - t0:.0f}s")
     # Una sala en cero casi siempre significa que cambio el sitio o el dominio
     # quedo fuera de la lista blanca, no que no haya funciones.
+    for a in avisos_linda:
+        print(a, file=sys.stderr)
     if vacias:
         print("ATENCION sin_datos=" + ",".join(vacias), file=sys.stderr)
     # Cero puntajes con películas en cartel es el mismo síntoma: el proveedor
     # cambió o empezó a responder un desafío de bots, no que nadie las votó.
-    if not args.sin_puntajes and films:
+    if not args.sin_puntajes and peliculas:
         for prov, n_ok in (("tmdb", con_puntaje), ("rt", con_rt)):
             # Sin token (o token inválido) ya se avisó sin_clave / clave_invalida.
             if prov == "tmdb" and (not token or tstats["invalido"]):

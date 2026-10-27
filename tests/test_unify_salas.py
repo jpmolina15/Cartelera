@@ -42,6 +42,8 @@ class TestUnifySalas(unittest.TestCase):
                                        self.d["atlas"], self.d["gaumont"], self.d["dias"])
         for f in viejo.values():
             f["cines"] = {RENOMBRE[c]: v for c, v in f["cines"].items()}
+        for f in nuevo.values():  # campo nuevo (SPEC-06): en las comerciales siempre es «pelicula»
+            self.assertEqual(f.pop("tipo"), "pelicula")
         self.assertEqual(nuevo, viejo)
         self.assertTrue(len(viejo) >= 3)
 

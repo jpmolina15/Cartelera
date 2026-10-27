@@ -11,10 +11,22 @@ from carteleras import salas
 class TestPadron(unittest.TestCase):
     def test_padron_real_carga(self):
         lista = salas.cargar()
-        self.assertEqual(len(lista), 17)
-        self.assertEqual(len({s["id"] for s in lista}), 17)
+        self.assertEqual(len(lista), 21)
+        self.assertEqual(len({s["id"] for s in lista}), 21)
         self.assertEqual({s["fuente"] for s in lista},
-                         {"cinemark", "atlas", "unica", "multiplex", "showcase"})
+                         {"cinemark", "atlas", "unica", "multiplex", "showcase", "linda"})
+
+    def test_salas_de_autor_de_linda(self):
+        por_id = {s["id"]: s for s in salas.cargar()}
+        sedes = {"sala-lugones": "Teatro San Martín", "malba-cine": "Malba",
+                 "cc-recoleta": "Centro Cultural Recoleta", "cc-25-de-mayo": "Centro Cultural 25 de Mayo"}
+        for sid, sede in sedes.items():
+            s = por_id[sid]
+            self.assertEqual((s["fuente"], s["cadena"], s["cfg"]["sede"]), ("linda", "autor", sede), sid)
+        self.assertEqual(por_id["malba-cine"]["cobertura"], "parcial")
+        for sid in ("sala-lugones", "cc-recoleta", "cc-25-de-mayo"):
+            self.assertEqual(por_id[sid]["cobertura"], "completa", sid)
+        self.assertNotIn("planetario", " ".join(por_id))
 
     def test_alcance_y_cobertura_del_padron_real(self):
         por_id = {s["id"]: s for s in salas.cargar()}
@@ -74,7 +86,7 @@ class TestPadron(unittest.TestCase):
 
     def test_inactiva_se_saca(self):
         lista = salas.cargar(self._con(lambda b: b[0].update(activa=False)))
-        self.assertEqual(len(lista), 16)
+        self.assertEqual(len(lista), 20)
 
     def test_archivo_inexistente(self):
         with self.assertRaises(salas.PadronInvalido):
