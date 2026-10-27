@@ -3,10 +3,10 @@
 Releva la cartelera semanal de las salas de CABA del padrón `data/salas.json` y
 publica una web con tres vistas: **Películas**, **Por cine** y **Calendario**.
 
-Salas hoy (17): Cinemark Caballito, Hoyts Abasto, Hoyts DOT, Cinemark Palermo, Cinemark Puerto Madero,
+Salas hoy (21; las 4 últimas son de autor, vía Linda): Cinemark Caballito, Hoyts Abasto, Hoyts DOT, Cinemark Palermo, Cinemark Puerto Madero,
 Cinemark Parque Brown, Atlas Caballito, Cine Gaumont (Espacio INCAA Km 0), Multiplex Belgrano, Multiplex Lavalle,
-Showcase Belgrano, Cine Cosmos UBA, Atlas Flores, Atlas Liniers, Atlas Alcorta, Atlas Patio Bullrich y
-Cinépolis Recoleta. Cada sala tiene id, barrio, comuna, coordenadas, cadena
+Showcase Belgrano, Cine Cosmos UBA, Atlas Flores, Atlas Liniers, Atlas Alcorta, Atlas Patio Bullrich,
+Cinépolis Recoleta, Sala Lugones, MALBA Cine, Centro Cultural Recoleta y CC 25 de Mayo. Cada sala tiene id, barrio, comuna, coordenadas, cadena
 (define el color), `fuente` (módulo de `carteleras/sources/`), `cfg` (parámetros
 para ese módulo), `alcance` (`semana`: la fuente publica varios días; `dia`: solo el día de la corrida) y
 `cobertura` (`completa` o `parcial`: la fuente lista solo parte de la cartelera). `activa: false` saca una sala de la
@@ -49,6 +49,7 @@ puntajes no devolvió ninguno.
 | Atlas Flores, Liniers, Alcorta, Patio Bullrich y Cinépolis Recoleta | `www.unica-cartelera.com.ar` | Una tarjeta por película con los horarios **del día de la consulta** e idioma (Cast. = D, Subt. = S) (`unica.diario`). Cobertura **parcial** (observado: lista 2 películas donde la web oficial de Cinépolis lista más de 25). «(Martes y miércoles cerrado)»: si la corrida cae en ese día, la sala queda sin datos |
 | Multiplex Belgrano y Lavalle | `multiplex.com.ar` | Un solo pedido a la home: JSON en `data-funciones` (~55 días). Complejo por la etiqueta de `<input name="complejo">`, título del `<h4>`, noche de cine (`dia`, no `dia_real`), deduplicado por id de función; se recorta a la ventana |
 | Showcase Belgrano | `todoshowcase.com/cartelera/belgrano` | HTML del lado del servidor, solo el día actual, formato e idioma por función (un `<p>` puede traer una línea por idioma) |
+| Sala Lugones, MALBA Cine, CC Recoleta, CC 25 de Mayo (`cadena: autor`) | `linda.buenosaires.gob.ar` (agenda cultural del GCBA, CC BY 2.5 AR) | **Un solo pedido por corrida** (`/api/frontend/events/filter`, ~1 MB, se verifica `len(events) == total`; si no, `ATENCION linda_incompleta`). Eventos con etiqueta `Cine`; función = cada elemento de `fechasDelEvento` (UTC -> hora de Buenos Aires; `horarios` no se usa). Linda nombra el ciclo, no la película: cada evento es un **ciclo** (`tipo: "ciclo"`, clave `linda:<slug>`, sin TMDb ni watchlist). Si `componentes` trae el desglose por película (`<details>` con fecha, hora, título, `(original; país; año)` y `Dirección:`) y coincide con una función, esa función es de la **película** (con TMDb y cruce con la watchlist) marcada «Ciclo: …»; con una única ficha el evento es película directa. «Entradas» se omite si el mismo enlace lo repiten varios eventos (error observado). Sedes: «Teatro San Martín», «Malba», «Centro Cultural Recoleta», «Centro Cultural 25 de Mayo»; las demás (Planetario) se descartan y se listan en `linda_sin_sala=`. MALBA directo **no** se scrapea (su robots.txt bloquea bots de IA) |
 | TMDb (id, títulos, puntaje) | `api.themoviedb.org` | API oficial v3 con `TMDB_TOKEN`: 1 búsqueda + 1 ficha por película nueva, **verificando el director**. Caché en `data/tmdb-cache.json` |
 | Puntajes | `rottentomatoes.com` | Tomatómetro y público; requiere headers de navegador completos |
 

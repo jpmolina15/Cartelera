@@ -252,6 +252,26 @@ class TestCorrida(unittest.TestCase):
         self.assertIn("linda:frank-borzage-un-romantico-en-hollywood-parte-2", ciclos)
         self.assertIsNone(ds["films"][ciclos[0]]["tmdb_id"])
 
+    def test_plantilla_trae_autor_atribucion_y_filtros(self):
+        c = crudo()
+        pedir = lambda *a: (c["events"], 19)
+        t = test_run_fuentes.TestRunFuentes()
+        fuentes = t._fuentes()
+        fuentes["linda"] = lambda cfg, hoy: linda.de_sede(linda.todos(run.tz_ba()), cfg["sede"])
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        d = test_run_fuentes._datos.crudos_4_salas()
+        with mock.patch.object(run, "RELEVAR", fuentes), mock.patch.object(linda, "pedir", pedir), \
+                mock.patch.object(run, "hoy_ba", return_value=datetime.date(2026, 10, 28)), \
+                mock.patch.object(run.cinemark, "fichas", return_value=d["fichas"]), \
+                mock.patch("sys.argv", ["run.py", "--sin-puntajes", "--salida", str(tmp / "c.html"),
+                                        "--json", str(tmp / "d.json")]), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            run.main()
+        html = (tmp / "c.html").read_text(encoding="utf-8")
+        for texto in ("c-autor", "atribucion-linda", "CC BY 2.5 AR", 'id="f-tipo"', 'id="f-autor"',
+                      "Ciclos y festivales", "Solo salas de autor"):
+            self.assertIn(texto, html)
+
     def test_los_ciclos_no_van_a_tmdb(self):
         c = crudo()
         vistos = []
