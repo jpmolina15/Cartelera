@@ -87,6 +87,7 @@ tarjeta muestra «Ver en Letterboxd» (`letterboxd.com/tmdb/<id>/`) y «TMDb»; 
 *.atlascines.com
 *.multiplex.com.ar
 *.todoshowcase.com
+linda.buenosaires.gob.ar      <- agenda cultural del GCBA (SPEC-06; un pedido por corrida)
 *.unica-cartelera.com.ar     <- con www; el dominio pelado devuelve 403
 *.themoviedb.org              <- hoy alcanza con api.themoviedb.org (themoviedb.org web da 403)
 api.themoviedb.org
