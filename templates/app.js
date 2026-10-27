@@ -41,7 +41,7 @@ var CF=(function(){
     return (hh<5?hh+24:hh)*60+mm;
   }
   function crearFiltros(){
-    return {guardadas:null,q:'',desde:'',hasta:'',ahora:false,idioma:'todas',fmts:[],generos:[],clas:'todas',rt70:false,cadenas:[],
+    return {guardadas:null,q:'',desde:'',hasta:'',ahora:false,idioma:'todas',fmts:[],generos:[],clas:'todas',rt70:false,cadenas:[],tipo:'todo',autor:false,
       zona:{modo:'todos',barrios:[],centro:null,radio:3}};
   }
   function centroBarrio(salas,barrio){
@@ -61,6 +61,8 @@ var CF=(function(){
     f.fmts=arr(o.fmts); f.generos=arr(o.generos); f.cadenas=arr(o.cadenas);
     if(['0','1','2'].indexOf(o.clas)>=0) f.clas=o.clas;
     f.rt70=o.rt70===true;
+    if(o.tipo==='peliculas'||o.tipo==='ciclos') f.tipo=o.tipo;
+    f.autor=o.autor===true;
     var z=o.zona;
     if(z&&typeof z==='object'){
       if(z.modo==='barrios'||z.modo==='cerca') f.zona.modo=z.modo;
@@ -89,6 +91,8 @@ var CF=(function(){
     if(f.clas&&f.clas!=='todas') n++;
     if(f.rt70) n++;
     if(f.cadenas.length) n++;
+    if(f.tipo&&f.tipo!=='todo') n++;
+    if(f.autor) n++;
     if(f.guardadas) n++;
     return n;
   }
@@ -107,6 +111,7 @@ var CF=(function(){
     ids.forEach(function(id){
       var s=salas[id]; if(!s) return;
       if(f.cadenas&&f.cadenas.length&&f.cadenas.indexOf(s.cadena)<0) return;
+      if(f.autor&&!esAutor(id,s)) return;
       var dist=null;
       if(z.modo==='barrios'&&z.barrios&&z.barrios.length&&z.barrios.indexOf(s.barrio)<0) return;
       if(cerca){
@@ -119,7 +124,22 @@ var CF=(function(){
     if(cerca) out.sort(function(a,b){return a.dist-b.dist;});
     return out;
   }
+  // «Solo salas de autor»: lista explícita de ids (cadena 'autor' + Gaumont + Cosmos UBA).
+  function esAutor(id,s){return !!s&&(s.cadena==='autor'||id==='gaumont'||id==='cosmos-uba');}
+  function esCiclo(f){return !!f&&f.tipo==='ciclo';}
   function pasaPelicula(f,fl){
+    var ciclo=esCiclo(f);
+    if(fl.tipo==='peliculas'&&ciclo) return false;
+    if(fl.tipo==='ciclos'&&!ciclo) return false;
+    // Los ciclos no tienen género, edad, puntajes ni TMDb: esos filtros no los excluyen; «Solo mis guardadas» sí los oculta.
+    if(ciclo){
+      if(fl.guardadas) return false;
+      if(fl.q&&fl.q.trim()){
+        var h2=sinAcentos(f.titulo);
+        return sinAcentos(fl.q).split(/\s+/).filter(Boolean).every(function(t){return h2.indexOf(t)>=0;});
+      }
+      return true;
+    }
     if(fl.q&&fl.q.trim()){
       var hay=sinAcentos([f.titulo,f.original,f.director].join(' '));
       var ok=sinAcentos(fl.q).split(/\s+/).filter(Boolean).every(function(t){return hay.indexOf(t)>=0;});
@@ -145,6 +165,7 @@ var CF=(function(){
     if(!pasaPelicula(f,fl)) return res;
     var desde=horaComparable(fl.desde), hasta=horaComparable(fl.hasta);
     var idioma=fl.idioma&&fl.idioma!=='todas'?fl.idioma:null, fm=fl.fmts||[];
+    if(esCiclo(f)){idioma=null; fm=[];}   // los ciclos no traen idioma ni formato
     ids.forEach(function(id){
       var dias=f.cines&&f.cines[id]; if(!dias) return;
       Object.keys(dias).forEach(function(d){
@@ -193,9 +214,18 @@ var CF=(function(){
     return '<div class="enlaces"><a href="https://letterboxd.com/tmdb/'+id+'/" target="_blank" rel="noopener noreferrer">Ver en Letterboxd</a>'+
       '<a href="https://www.themoviedb.org/movie/'+id+'" target="_blank" rel="noopener noreferrer">TMDb</a></div>';
   }
-  return {enlacesHTML:enlacesHTML,COMUN:COMUN,sinAcentos:sinAcentos,rank:rank,distanciaKm:distanciaKm,normFmt:normFmt,horaComparable:horaComparable,
+  // Enlaces de un ciclo: «Ver en la agenda» (principal) y «Entradas». Solo https (los datos vienen de un tercero).
+  function enlacesCicloHTML(f){
+    function ok(u){return typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u);}
+    function esc2(u){return u.replace(/&/g,'&amp;');}
+    var h='';
+    if(f&&ok(f.url)) h+='<a href="'+esc2(f.url)+'" target="_blank" rel="noopener noreferrer">Ver en la agenda</a>';
+    if(f&&ok(f.entradas)&&f.entradas!==f.url) h+='<a href="'+esc2(f.entradas)+'" target="_blank" rel="noopener noreferrer">Entradas</a>';
+    return h?'<div class="enlaces">'+h+'</div>':'';
+  }
+  return {enlacesCicloHTML:enlacesCicloHTML,enlacesHTML:enlacesHTML,COMUN:COMUN,sinAcentos:sinAcentos,rank:rank,distanciaKm:distanciaKm,normFmt:normFmt,horaComparable:horaComparable,
     crearFiltros:crearFiltros,sanearFiltros:sanearFiltros,contarFiltros:contarFiltros,centroBarrio:centroBarrio,
-    filtrarSalas:filtrarSalas,tieneDia:tieneDia,filtrarFunciones:filtrarFunciones,ahoraBA:ahoraBA,diaInicial:diaInicial,parseUsig:parseUsig};
+    filtrarSalas:filtrarSalas,esAutor:esAutor,esCiclo:esCiclo,tieneDia:tieneDia,filtrarFunciones:filtrarFunciones,ahoraBA:ahoraBA,diaInicial:diaInicial,parseUsig:parseUsig};
 })();
 
 // ===== Bloque puro de la watchlist de Letterboxd (sin DOM, sin red): lector de .zip/.csv y cruce con la cartelera. =====
@@ -367,13 +397,13 @@ if(typeof window!=='undefined'&&window.__DATA__){(function(){
   var D=window.__DATA__, DAYS=D.days, F=D.films;
   var SALAS=D.salas||{};
   var CADENAS={cinemark:'Cinemark',hoyts:'Hoyts',atlas:'Atlas',incaa:'INCAA',multiplex:'Multiplex',showcase:'Showcase',
-    cinepolis:'Cinépolis',cosmos:'Cosmos UBA'};
+    cinepolis:'Cinépolis',cosmos:'Cosmos UBA',autor:'Salas de autor'};
   var CLS={cinemark:'c-cinemark',hoyts:'c-hoyts',atlas:'c-atlas',incaa:'c-incaa',multiplex:'c-multiplex',
-    showcase:'c-showcase',cinepolis:'c-cinepolis',cosmos:'c-cosmos'};
+    showcase:'c-showcase',cinepolis:'c-cinepolis',cosmos:'c-cosmos',autor:'c-autor'};
   // Dominio de cada fuente (para el pie) y nombre legible (para «Programación parcial (fuente: ...)»).
   var DOMINIOS={cinemark:'cinemark.com.ar',atlas:'atlascines.com',unica:'unica-cartelera.com.ar',
-    multiplex:'multiplex.com.ar',showcase:'todoshowcase.com'};
-  var FUENTES={cinemark:'Cinemark',atlas:'Atlas',unica:'Única Cartelera',multiplex:'Multiplex',showcase:'Showcase'};
+    multiplex:'multiplex.com.ar',showcase:'todoshowcase.com',linda:'buenosaires.gob.ar (agenda cultural)'};
+  var FUENTES={cinemark:'Cinemark',atlas:'Atlas',unica:'Única Cartelera',multiplex:'Multiplex',showcase:'Showcase',linda:'Agenda cultural de la Ciudad'};
   var LEYENDA_DIA='Esta sala publica su programación día a día';
   function parcial(c){return SALAS[c].cobertura==='parcial';}
   function textoParcial(c){return 'Programación parcial (fuente: '+(FUENTES[SALAS[c].fuente]||SALAS[c].fuente)+')';}
@@ -428,6 +458,7 @@ if(typeof window!=='undefined'&&window.__DATA__){(function(){
       ? ' IMDb sirve un desafío de bots y Letterboxd rechaza el acceso, así que no se pueden incluir.'
       : ' TMDb, IMDb y Letterboxd no se pudieron consultar: sirven un desafío de bots o rechazan el acceso.';
     setTxt('nota-puntajes',txt);
+    var al=$('atribucion-linda'); if(al&&ORD.some(function(c){return SALAS[c].fuente==='linda';})) al.hidden=false;
     var at=$('atribucion-tmdb'); if(at&&list.some(function(f){return f.tmdb_id!=null;})) at.hidden=false;
   })();
 
@@ -501,6 +532,9 @@ if(typeof window!=='undefined'&&window.__DATA__){(function(){
       ?'Cinemark y Hoyts no informan idioma por función: con Subtitulada o Doblada solo se ven funciones con dato.'
       :'Las funciones sin dato de idioma solo se ven en «Todas».';
     $('f-ahora-wrap').hidden=!HOY_EN_VENTANA;
+    var hayAutor=ORD.some(function(c){return CF.esAutor(c,SALAS[c]);});
+    $('f-autor').hidden=!hayAutor;
+    $('f-tipo').parentNode.hidden=!list.some(CF.esCiclo);
     if(!navigator.geolocation) $('fz-geo').hidden=true;
   }
   // Lleva el estado a los controles.
@@ -520,6 +554,8 @@ if(typeof window!=='undefined'&&window.__DATA__){(function(){
     $('f-idioma').value=f.idioma;
     $('f-clas').value=f.clas;
     $('f-rt').checked=!!f.rt70;
+    $('f-tipo').value=f.tipo||'todo';
+    $('f-autor').setAttribute('aria-pressed',String(!!f.autor)); $('f-autor').classList.toggle('on',!!f.autor);
     $('f-fmt').innerHTML=chipsHTML(optFmt.map(function(x){return {v:x,t:x};}),f.fmts);
     $('f-gen').innerHTML=chipsHTML(optGen.map(function(x){return {v:x,t:x};}),f.generos);
     sincronizarWL();
@@ -650,6 +686,8 @@ if(typeof window!=='undefined'&&window.__DATA__){(function(){
   $('f-idioma').addEventListener('change',function(){S.f.idioma=$('f-idioma').value; cambio();});
   $('f-clas').addEventListener('change',function(){S.f.clas=$('f-clas').value; cambio();});
   $('f-rt').addEventListener('change',function(){S.f.rt70=$('f-rt').checked; cambio();});
+  $('f-tipo').addEventListener('change',function(){S.f.tipo=$('f-tipo').value; cambio();});
+  $('f-autor').addEventListener('click',function(){S.f.autor=!S.f.autor; cambio();});
   delegar('f-fmt',function(){return S.f.fmts;});
   delegar('f-gen',function(){return S.f.generos;});
   delegar('f-cad',function(){return S.f.cadenas;});
@@ -695,8 +733,15 @@ if(typeof window!=='undefined'&&window.__DATA__){(function(){
         return ORD.indexOf(a)-ORD.indexOf(b);});
       var fil=ids.map(function(c){
         var dd=dist[c]!=null?' <span class="fdist">· '+km(dist[c])+'</span>':'';
+        var rc=cines[c][S.dia].filter(function(r){return r.ciclo;})[0];
+        var ct=rc?' <span class="fciclo">Ciclo: '+esc(rc.ciclo)+'</span>':'';
         return '<div class="fila"><span class="fila-n"><span class="dot '+cc(c)+'"></span>'+
-          esc(SALAS[c].nombre)+dd+'</span><span class="horarios">'+times(cines[c][S.dia])+'</span></div>';}).join('');
+          esc(SALAS[c].nombre)+dd+ct+'</span><span class="horarios">'+times(cines[c][S.dia])+'</span></div>';}).join('');
+      if(CF.esCiclo(f)){
+        return '<article class="card card-ciclo"><h3><span class="ciclo-et">Ciclo</span>'+esc(f.titulo)+'</h3><div class="chips">'+chips+'</div>'+
+          CF.enlacesCicloHTML(f)+
+          (f.sinopsis?'<p class="sinopsis">'+esc(f.sinopsis)+'</p>':'')+
+          '<div class="porcine">'+fil+'</div></article>';}
       return '<article class="card"><h3>'+scoreHTML(f)+esc(f.titulo)+'</h3><div class="chips">'+chips+'</div>'+
         '<div class="meta">'+meta.join(' <i>·</i> ')+'</div>'+CF.enlacesHTML(f)+
         (f.sinopsis?'<p class="sinopsis">'+esc(f.sinopsis)+'</p>':'')+
@@ -721,7 +766,10 @@ if(typeof window!=='undefined'&&window.__DATA__){(function(){
         '<th>Película</th><th>RT</th><th>TMDb</th><th>Horarios</th><th>Duración</th><th>Género</th><th>Director</th><th>Calif.</th>'+
         '</tr></thead><tbody>'+fs.map(function(f){
           var hs=RD[f.key].cines[c][S.dia].map(function(r){return r.h+(r.lang?' '+r.lang:'');}).join('  ');
-          return '<tr><td class="tit">'+esc(f.titulo)+'</td><td class="num">'+
+          var rcs=RD[f.key].cines[c][S.dia].filter(function(r){return r.ciclo;})[0];
+          var tit=CF.esCiclo(f)?'<span class="ciclo-et">Ciclo</span>'+esc(f.titulo)
+            :esc(f.titulo)+(rcs?' <span class="fciclo">Ciclo: '+esc(rcs.ciclo)+'</span>':'');
+          return '<tr><td class="tit">'+tit+'</td><td class="num">'+
             (f.rt==null?'—':f.rt+'%')+'</td><td class="num">'+
             (f.score==null?'—':f.score.toFixed(1))+'</td><td class="hs">'+esc(hs)+
             '</td><td class="num">'+esc(f.duracion||'—')+'</td><td>'+esc(f.genero||'—')+
@@ -743,7 +791,7 @@ if(typeof window!=='undefined'&&window.__DATA__){(function(){
   function renderCal(RW){
     var pass=sorted.filter(function(f){return RW[f.key].n>0;});
     var prev=sel.value;
-    sel.innerHTML=pass.map(function(f){return '<option value="'+esc(f.key)+'">'+esc(f.titulo)+'</option>';}).join('');
+    sel.innerHTML=pass.map(function(f){return '<option value="'+esc(f.key)+'">'+(CF.esCiclo(f)?'Ciclo · ':'')+esc(f.titulo)+'</option>';}).join('');
     if(!pass.length){$('cal').innerHTML='<p class="vacio-in">Nada cumple con estos filtros.</p>'; return;}
     sel.value=pass.some(function(f){return f.key===prev;})?prev:pass[0].key;
     var f=F[sel.value]; if(!f) return;

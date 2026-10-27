@@ -12,7 +12,7 @@
     --rule:#DCDFE5; --rule-soft:#E8EAEF;
     --accent:#A8660C;
     --c-ck:#2F6FB5; --c-ho:#6E4BA8; --c-at:#A8660C; --c-ga:#A93A32; --c-ot:#6B7280;
-    --c-mu:#1F7A5C; --c-sh:#B03060; --c-ci:#0E7490; --c-co:#6B5B2A;
+    --c-mu:#1F7A5C; --c-sh:#B03060; --c-ci:#0E7490; --c-co:#6B5B2A; --c-au:#7A3E8E;
     --shadow:0 1px 2px rgba(21,24,30,.06), 0 8px 24px -12px rgba(21,24,30,.14);
     --display:'Archivo','Helvetica Neue',Arial,sans-serif;
     --prose:'Literata',Georgia,'Times New Roman',serif;
@@ -66,7 +66,7 @@
   .dot.c-cinemark{background:var(--c-ck);} .dot.c-hoyts{background:var(--c-ho);}
   .dot.c-atlas{background:var(--c-at);} .dot.c-incaa{background:var(--c-ga);}
   .dot.c-multiplex{background:var(--c-mu);} .dot.c-showcase{background:var(--c-sh);}
-  .dot.c-cinepolis{background:var(--c-ci);} .dot.c-cosmos{background:var(--c-co);}
+  .dot.c-cinepolis{background:var(--c-ci);} .dot.c-cosmos{background:var(--c-co);} .dot.c-autor{background:var(--c-au);}
   .dot.c-otro{background:var(--c-ot);}
 
   /* ---- tab 1: películas ---- */
@@ -81,7 +81,7 @@
   .chip.c-cinemark{background:var(--c-ck);} .chip.c-hoyts{background:var(--c-ho);}
   .chip.c-atlas{background:var(--c-at);} .chip.c-incaa{background:var(--c-ga);}
   .chip.c-multiplex{background:var(--c-mu);} .chip.c-showcase{background:var(--c-sh);}
-  .chip.c-cinepolis{background:var(--c-ci);} .chip.c-cosmos{background:var(--c-co);}
+  .chip.c-cinepolis{background:var(--c-ci);} .chip.c-cosmos{background:var(--c-co);} .chip.c-autor{background:var(--c-au);}
   .chip .parcial { font-size:.85em; opacity:.85; font-weight:400; letter-spacing:0; text-transform:none; }
   .chip.c-otro{background:var(--c-ot);}
   .meta { display:flex; flex-wrap:wrap; gap:2px 8px; font-family:var(--data);
@@ -97,11 +97,15 @@
   .score.none b { color:var(--ink-3); font-weight:400; }
   .scores { float:right; display:flex; gap:5px; margin-left:12px; }
   .score.rt b { color:var(--c-ga); }
+  .ciclo-et { font-family:var(--display); font-size:.63rem; font-weight:600; letter-spacing:.07em; text-transform:uppercase;
+    color:var(--c-au); border:1px solid var(--c-au); border-radius:2px; padding:.05em .4em; margin-right:6px; vertical-align:.15em; white-space:nowrap; }
+  .fciclo { font-family:var(--data); font-size:.7rem; color:var(--c-au); }
+  .card-ciclo h3 { margin-right:0; }
   .enlaces { display:flex; flex-wrap:wrap; gap:4px 14px; font-family:var(--data);
     font-size:.74rem; margin:0 0 10px; }
   .enlaces a { color:var(--ink-2); text-decoration:underline; text-underline-offset:2px; }
   .enlaces a:hover { color:var(--ink); }
-  #atribucion-tmdb a { color:inherit; }
+  #atribucion-tmdb a, #atribucion-linda a { color:inherit; }
   .sinopsis { margin:0 0 16px; font-size:.94rem; color:var(--ink-2); max-width:none;
     display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
   .porcine { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 26px; }
@@ -127,7 +131,7 @@
   .sala-head.c-cinemark{border-left-color:var(--c-ck);} .sala-head.c-hoyts{border-left-color:var(--c-ho);}
   .sala-head.c-atlas{border-left-color:var(--c-at);} .sala-head.c-incaa{border-left-color:var(--c-ga);}
   .sala-head.c-multiplex{border-left-color:var(--c-mu);} .sala-head.c-showcase{border-left-color:var(--c-sh);}
-  .sala-head.c-cinepolis{border-left-color:var(--c-ci);} .sala-head.c-cosmos{border-left-color:var(--c-co);}
+  .sala-head.c-cinepolis{border-left-color:var(--c-ci);} .sala-head.c-cosmos{border-left-color:var(--c-co);} .sala-head.c-autor{border-left-color:var(--c-au);}
   .parcial-sala { display:block; margin-top:2px; font-family:var(--data); font-size:.72rem; color:var(--ink-3); font-style:italic; }
   .sala-head.c-otro{border-left-color:var(--c-ot);}
   .sala-head h2 { font-family:var(--display); font-weight:700; font-size:1.2rem;
@@ -168,7 +172,7 @@
   .slot.c-cinemark{background:var(--c-ck);} .slot.c-hoyts{background:var(--c-ho);}
   .slot.c-atlas{background:var(--c-at);} .slot.c-incaa{background:var(--c-ga);}
   .slot.c-multiplex{background:var(--c-mu);} .slot.c-showcase{background:var(--c-sh);}
-  .slot.c-cinepolis{background:var(--c-ci);} .slot.c-cosmos{background:var(--c-co);}
+  .slot.c-cinepolis{background:var(--c-ci);} .slot.c-cosmos{background:var(--c-co);} .slot.c-autor{background:var(--c-au);}
   .slot.c-otro{background:var(--c-ot);}
   .slot em { font-style:normal; font-family:var(--display); font-size:.62rem; font-weight:600;
     letter-spacing:.04em; text-transform:uppercase; opacity:.85; }
@@ -303,12 +307,15 @@
         <div class="frow"><label class="fl" for="f-idioma">Idioma</label>
           <select id="f-idioma"><option value="todas">Todas</option><option value="S">Subtitulada</option><option value="D">Doblada</option></select>
           <p class="nota" id="f-idioma-nota"></p></div>
+        <div class="frow"><label class="fl" for="f-tipo">Tipo</label>
+          <select id="f-tipo"><option value="todo">Todo</option><option value="peliculas">Películas</option><option value="ciclos">Ciclos y festivales</option></select></div>
         <div class="frow"><span class="fl">Formato</span><div class="fchips" id="f-fmt"></div></div>
         <div class="frow"><span class="fl">Género</span><div class="fchips" id="f-gen"></div></div>
         <div class="frow"><label class="fl" for="f-clas">Apta para</label>
           <select id="f-clas"><option value="todas">Todas</option><option value="0">Todo público (G/ATP)</option><option value="1">Hasta SP</option><option value="2">Hasta R-13</option></select></div>
         <div class="frow" id="f-rt-wrap"><label class="fcheck"><input type="checkbox" id="f-rt"> Solo con 70 % o más en Rotten Tomatoes</label></div>
-        <div class="frow"><span class="fl">Cadena</span><div class="fchips" id="f-cad"></div></div>
+        <div class="frow"><span class="fl">Cadena</span><div class="fchips" id="f-cad"></div>
+          <button type="button" class="fchip" id="f-autor" aria-pressed="false">Solo salas de autor</button></div>
         <div class="frow"><button type="button" class="fbtn" id="f-limpiar">Limpiar filtros</button></div>
       </div>
     </details>
@@ -357,6 +364,7 @@
     <span id="nota-puntajes">Puntajes: tomatómetro y público de Rotten Tomatoes. IMDb sirve un desafío de bots y Letterboxd rechaza el acceso, así que no se pueden incluir.</span>
     <span>Clasificación por edad: <b>G</b> apta todo público · <b>SP</b> supervisión parental · <b>R-13</b> y <b>R-17</b> restringidas · <b>—</b> sin dato</span>
     <span id="atribucion-tmdb" hidden>Datos de películas: <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+    <span id="atribucion-linda" hidden>Agenda cultural: <a href="https://buenosaires.gob.ar/agenda" target="_blank" rel="noopener noreferrer">Gobierno de la Ciudad de Buenos Aires</a> (<a href="https://creativecommons.org/licenses/by/2.5/ar/" target="_blank" rel="noopener noreferrer">CC BY 2.5 AR</a>).</span>
     <span id="fuentes">Fuentes</span>
   </footer>
 </div>

@@ -260,3 +260,74 @@ test('filtrarSalas por día + cadena + zona: el filtro no rompe el aviso de día
   const g = F0(); g.zona.modo = 'barrios'; g.zona.barrios = ['A'];
   assert.deepStrictEqual(CF.filtrarSalas(SALAS2, g, null, MAR, HOY).map(x => x.id), ['semana']);
 });
+
+// ---- SPEC-06: ciclos, filtro «Tipo» y «Solo salas de autor» ----
+const CICLO = (extra = {}) => Object.assign({
+  tipo: 'ciclo', titulo: 'Frank Borzage, un romántico en Hollywood', genero: null, clasificacion: null, rt: null,
+  url: 'https://buenosaires.gob.ar/descubrir/borzage', entradas: 'https://complejoteatral.gob.ar/x?a=1&b=2',
+  cines: {'sala-lugones': {'2026-10-28': [row('15:00'), row('21:00')]}},
+}, extra);
+const AUTOR = Object.assign({}, SALAS, {
+  'sala-lugones': {nombre: 'Sala Lugones', cadena: 'autor', barrio: 'San Nicolás', lat: -34.604, lon: -58.388},
+  'gaumont': {nombre: 'Gaumont', cadena: 'incaa', barrio: 'San Nicolás', lat: -34.609, lon: -58.389},
+  'cosmos-uba': {nombre: 'Cosmos', cadena: 'cosmos', barrio: 'Balvanera', lat: -34.604, lon: -58.40},
+});
+const ID2 = ['sala-lugones', 'cinemark-palermo'];
+const D28 = {dia: '2026-10-28', hoy: '2026-10-28', ahoraMin: 0};
+
+test('Tipo: Todo / Películas / Ciclos y festivales', () => {
+  const c = CICLO(), p = film();
+  const t = (tipo, f) => { const fl = F0(); fl.tipo = tipo; return CF.filtrarFunciones(f, ID2, fl, null).n; };
+  assert.strictEqual(t('todo', c), 2);
+  assert.strictEqual(t('peliculas', c), 0);
+  assert.strictEqual(t('ciclos', c), 2);
+  assert.strictEqual(t('ciclos', p), 0);
+  assert.ok(t('peliculas', p) > 0);
+  // una película del desglose (tipo pelicula, con ciclo) es película
+  const d = film({ciclo: 'Borzage', cines: {'sala-lugones': {'2026-10-28': [Object.assign(row('15:00'), {ciclo: 'Borzage'})]}}});
+  assert.strictEqual(t('peliculas', d), 1);
+  assert.strictEqual(t('ciclos', d), 0);
+});
+
+test('los ciclos no se excluyen por idioma, formato, género, edad ni RT', () => {
+  const fl = F0(); fl.idioma = 'S'; fl.fmts = ['DBOX']; fl.generos = ['Terror']; fl.clas = '0'; fl.rt70 = true;
+  assert.strictEqual(CF.filtrarFunciones(CICLO(), ID2, fl, null).n, 2);
+  assert.strictEqual(CF.filtrarFunciones(film(), ID2, fl, null).n, 0);   // la película sí queda afuera
+});
+
+test('los ciclos sí respetan horario, búsqueda por título y «solo guardadas» los oculta', () => {
+  const fl = F0(); fl.desde = '20:00';
+  assert.deepStrictEqual(hs(CF.filtrarFunciones(CICLO(), ID2, fl, null), 'sala-lugones', '2026-10-28'), ['21:00']);
+  const q = F0(); q.q = 'borzage';
+  assert.strictEqual(CF.filtrarFunciones(CICLO(), ID2, q, null).n, 2);
+  q.q = 'huston';
+  assert.strictEqual(CF.filtrarFunciones(CICLO(), ID2, q, null).n, 0);
+  const g = F0(); g.guardadas = {'123': true};
+  assert.strictEqual(CF.filtrarFunciones(CICLO(), ID2, g, null).n, 0);
+});
+
+test('«Solo salas de autor»: cadena autor + Gaumont + Cosmos UBA', () => {
+  const fl = F0(); fl.autor = true;
+  assert.deepStrictEqual(CF.filtrarSalas(AUTOR, fl).map(x => x.id), ['sala-lugones', 'gaumont', 'cosmos-uba']);
+  assert.strictEqual(CF.esAutor('gaumont', AUTOR.gaumont), true);
+  assert.strictEqual(CF.esAutor('hoyts-dot', SALAS['hoyts-dot']), false);
+  assert.strictEqual(CF.filtrarSalas(AUTOR, F0()).length, IDS.length + 3);
+});
+
+test('tipo y autor: se guardan saneados y cuentan como filtros', () => {
+  const f = CF.sanearFiltros({tipo: 'ciclos', autor: true}, SALAS);
+  assert.strictEqual(f.tipo, 'ciclos'); assert.strictEqual(f.autor, true);
+  assert.strictEqual(CF.contarFiltros(f), 2);
+  const mal = CF.sanearFiltros({tipo: 'otra', autor: 'si'}, SALAS);
+  assert.strictEqual(mal.tipo, 'todo'); assert.strictEqual(mal.autor, false);
+  assert.strictEqual(CF.contarFiltros(mal), 0);
+});
+
+test('enlacesCicloHTML: «Ver en la agenda» y «Entradas», solo https y escapado', () => {
+  const h = CF.enlacesCicloHTML(CICLO());
+  assert.match(h, /href="https:\/\/buenosaires\.gob\.ar\/descubrir\/borzage"[^>]*>Ver en la agenda</);
+  assert.match(h, /a=1&amp;b=2"[^>]*>Entradas</);
+  assert.strictEqual(CF.enlacesCicloHTML(CICLO({url: 'javascript:alert(1)', entradas: null})), '');
+  assert.strictEqual(CF.enlacesCicloHTML(CICLO({url: 'https://x.com/"><script>', entradas: null})), '');
+  assert.doesNotMatch(CF.enlacesCicloHTML(CICLO({entradas: 'http://inseguro.com'})), /Entradas/);
+});
