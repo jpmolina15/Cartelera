@@ -128,7 +128,7 @@ def ventana(hoy):
 
 ENVOLTURA_ANTES = ('<!doctype html><html lang="es"><head><meta charset="utf-8">'
                    '<meta name="viewport" content="width=device-width,initial-scale=1">'
-                   '<meta name="robots" content="noindex"><title>Cartelera CABA</title></head><body>\n')
+                   '<meta name="robots" content="noindex"><title>jpelis</title></head><body>\n')
 ENVOLTURA_DESPUES = "\n</body></html>\n"
 
 
