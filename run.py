@@ -34,8 +34,9 @@ def _unica(cfg, hoy):
 RELEVAR = {"cinemark": lambda cfg, hoy: cinemark.funciones(cfg["slug"]),
            "atlas": lambda cfg, hoy: atlas.cartelera(complejo=cfg["complejo"]),
            "unica": _unica,
-           "multiplex": lambda cfg, hoy: multiplex.cartelera(cfg["complejo"], cfg.get("url", multiplex.URL)),
-           "showcase": lambda cfg, hoy: showcase.cartelera(cfg.get("url", showcase.URL)),
+           # Multiplex se pide por complejo y dia: se piden solo las noches de la ventana.
+           "multiplex": lambda cfg, hoy: multiplex.cartelera(cfg["complejo"], cfg.get("url", multiplex.URL), ventana(hoy)),
+           "showcase": lambda cfg, hoy: showcase.cartelera(cfg.get("url", showcase.URL), hoy),
            # Linda se pide una sola vez por corrida (linda.todos memoriza); cada sala toma los de su sede.
            "linda": lambda cfg, hoy: linda.de_sede(linda.todos(tz_ba()), cfg["sede"])}
 

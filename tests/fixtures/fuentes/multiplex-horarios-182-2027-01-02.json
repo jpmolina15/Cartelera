@@ -1,0 +1,493 @@
+{
+ "allowSale": true,
+ "ventaSuspendida": null,
+ "peliculas": [
+  {
+   "codPelicula": 205,
+   "peliculaUrl": "/peliculas/avengers-doomsday",
+   "grupos": [
+    {
+     "tecnologiaNombre": "2D Xtremo",
+     "idioma": "Subtitulada",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "13:30",
+       "horaComienzoAjustada": "14:00",
+       "mismoDia": false,
+       "codFuncion": 229826,
+       "codTecnologia": 6
+      },
+      {
+       "horaComienzoOriginal": "16:30",
+       "horaComienzoAjustada": "17:00",
+       "mismoDia": false,
+       "codFuncion": 229836,
+       "codTecnologia": 6
+      },
+      {
+       "horaComienzoOriginal": "19:30",
+       "horaComienzoAjustada": "20:00",
+       "mismoDia": false,
+       "codFuncion": 229846,
+       "codTecnologia": 6
+      },
+      {
+       "horaComienzoOriginal": "22:30",
+       "horaComienzoAjustada": "23:00",
+       "mismoDia": false,
+       "codFuncion": 229856,
+       "codTecnologia": 6
+      }
+     ]
+    },
+    {
+     "tecnologiaNombre": "4D + 3D INFINITY VISION",
+     "idioma": "Español",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "13:00",
+       "horaComienzoAjustada": "13:30",
+       "mismoDia": false,
+       "codFuncion": 229834,
+       "codTecnologia": 16
+      },
+      {
+       "horaComienzoOriginal": "16:10",
+       "horaComienzoAjustada": "16:40",
+       "mismoDia": false,
+       "codFuncion": 229844,
+       "codTecnologia": 16
+      }
+     ]
+    },
+    {
+     "tecnologiaNombre": "Comfort Plus 2D",
+     "idioma": "Español",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "14:40",
+       "horaComienzoAjustada": "15:10",
+       "mismoDia": false,
+       "codFuncion": 229837,
+       "codTecnologia": 5
+      },
+      {
+       "horaComienzoOriginal": "17:40",
+       "horaComienzoAjustada": "18:10",
+       "mismoDia": false,
+       "codFuncion": 229847,
+       "codTecnologia": 5
+      },
+      {
+       "horaComienzoOriginal": "20:40",
+       "horaComienzoAjustada": "21:10",
+       "mismoDia": false,
+       "codFuncion": 229857,
+       "codTecnologia": 5
+      }
+     ]
+    },
+    {
+     "tecnologiaNombre": "2D + Comfort Plus",
+     "idioma": "Subtitulada",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "15:10",
+       "horaComienzoAjustada": "15:40",
+       "mismoDia": false,
+       "codFuncion": 229839,
+       "codTecnologia": 11
+      },
+      {
+       "horaComienzoOriginal": "18:10",
+       "horaComienzoAjustada": "18:40",
+       "mismoDia": false,
+       "codFuncion": 229849,
+       "codTecnologia": 11
+      },
+      {
+       "horaComienzoOriginal": "21:10",
+       "horaComienzoAjustada": "21:40",
+       "mismoDia": false,
+       "codFuncion": 229859,
+       "codTecnologia": 11
+      }
+     ]
+    },
+    {
+     "tecnologiaNombre": "Comfort Plus 2D",
+     "idioma": "Subtitulada",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "15:40",
+       "horaComienzoAjustada": "16:10",
+       "mismoDia": false,
+       "codFuncion": 229841,
+       "codTecnologia": 5
+      },
+      {
+       "horaComienzoOriginal": "18:40",
+       "horaComienzoAjustada": "19:10",
+       "mismoDia": false,
+       "codFuncion": 229851,
+       "codTecnologia": 5
+      }
+     ]
+    },
+    {
+     "tecnologiaNombre": "4D + 3D INFINITY VISION",
+     "idioma": "Subtitulada",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "19:15",
+       "horaComienzoAjustada": "19:45",
+       "mismoDia": false,
+       "codFuncion": 229854,
+       "codTecnologia": 16
+      },
+      {
+       "horaComienzoOriginal": "22:15",
+       "horaComienzoAjustada": "22:45",
+       "mismoDia": false,
+       "codFuncion": 229864,
+       "codTecnologia": 16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codPelicula": 240,
+   "peliculaUrl": "/peliculas/tierra-de-mi-padre",
+   "grupos": [
+    {
+     "tecnologiaNombre": "Comfort Plus 2D",
+     "idioma": "Subtitulada",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "13:00",
+       "horaComienzoAjustada": "13:30",
+       "mismoDia": false,
+       "codFuncion": 229827,
+       "codTecnologia": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codPelicula": 195,
+   "peliculaUrl": "/peliculas/duna-parte-tres",
+   "grupos": [
+    {
+     "tecnologiaNombre": "Comfort Plus 2D",
+     "idioma": "Subtitulada",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "13:25",
+       "horaComienzoAjustada": "13:55",
+       "mismoDia": false,
+       "codFuncion": 229828,
+       "codTecnologia": 5
+      },
+      {
+       "horaComienzoOriginal": "16:20",
+       "horaComienzoAjustada": "16:50",
+       "mismoDia": false,
+       "codFuncion": 229838,
+       "codTecnologia": 5
+      },
+      {
+       "horaComienzoOriginal": "19:15",
+       "horaComienzoAjustada": "19:45",
+       "mismoDia": false,
+       "codFuncion": 229848,
+       "codTecnologia": 5
+      },
+      {
+       "horaComienzoOriginal": "22:10",
+       "horaComienzoAjustada": "22:40",
+       "mismoDia": false,
+       "codFuncion": 229858,
+       "codTecnologia": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codPelicula": 264,
+   "peliculaUrl": "/peliculas/hechizo-bienvenidos-a-hexe",
+   "grupos": [
+    {
+     "tecnologiaNombre": "2D + Comfort Plus",
+     "idioma": "Español",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "13:00",
+       "horaComienzoAjustada": "13:30",
+       "mismoDia": false,
+       "codFuncion": 229829,
+       "codTecnologia": 11
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codPelicula": 284,
+   "peliculaUrl": "/peliculas/jumanji-en-el-mundo-real",
+   "grupos": [
+    {
+     "tecnologiaNombre": "2D",
+     "idioma": "Español",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "13:00",
+       "horaComienzoAjustada": "13:30",
+       "mismoDia": false,
+       "codFuncion": 229830,
+       "codTecnologia": 1
+      },
+      {
+       "horaComienzoOriginal": "14:00",
+       "horaComienzoAjustada": "14:30",
+       "mismoDia": false,
+       "codFuncion": 229832,
+       "codTecnologia": 1
+      },
+      {
+       "horaComienzoOriginal": "15:20",
+       "horaComienzoAjustada": "15:50",
+       "mismoDia": false,
+       "codFuncion": 229840,
+       "codTecnologia": 1
+      },
+      {
+       "horaComienzoOriginal": "16:30",
+       "horaComienzoAjustada": "17:00",
+       "mismoDia": false,
+       "codFuncion": 229842,
+       "codTecnologia": 1
+      },
+      {
+       "horaComienzoOriginal": "17:40",
+       "horaComienzoAjustada": "18:10",
+       "mismoDia": false,
+       "codFuncion": 229850,
+       "codTecnologia": 1
+      }
+     ]
+    },
+    {
+     "tecnologiaNombre": "2D",
+     "idioma": "Subtitulada",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "20:00",
+       "horaComienzoAjustada": "20:30",
+       "mismoDia": false,
+       "codFuncion": 229860,
+       "codTecnologia": 1
+      },
+      {
+       "horaComienzoOriginal": "22:20",
+       "horaComienzoAjustada": "22:50",
+       "mismoDia": false,
+       "codFuncion": 229866,
+       "codTecnologia": 1
+      }
+     ]
+    },
+    {
+     "tecnologiaNombre": "Comfort Plus 2D",
+     "idioma": "Subtitulada",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "21:40",
+       "horaComienzoAjustada": "22:10",
+       "mismoDia": false,
+       "codFuncion": 229861,
+       "codTecnologia": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codPelicula": 254,
+   "peliculaUrl": "/peliculas/caballo-salvaje-nueve",
+   "grupos": [
+    {
+     "tecnologiaNombre": "Comfort Plus 2D",
+     "idioma": "Subtitulada",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "13:25",
+       "horaComienzoAjustada": "13:55",
+       "mismoDia": false,
+       "codFuncion": 229831,
+       "codTecnologia": 5
+      }
+     ]
+    },
+    {
+     "tecnologiaNombre": "2D",
+     "idioma": "Subtitulada",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "18:10",
+       "horaComienzoAjustada": "18:40",
+       "mismoDia": false,
+       "codFuncion": 229853,
+       "codTecnologia": 1
+      },
+      {
+       "horaComienzoOriginal": "22:20",
+       "horaComienzoAjustada": "22:50",
+       "mismoDia": false,
+       "codFuncion": 229862,
+       "codTecnologia": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codPelicula": 263,
+   "peliculaUrl": "/peliculas/la-nueva-focker",
+   "grupos": [
+    {
+     "tecnologiaNombre": "2D",
+     "idioma": "Subtitulada",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "13:00",
+       "horaComienzoAjustada": "13:30",
+       "mismoDia": false,
+       "codFuncion": 229833,
+       "codTecnologia": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codPelicula": 286,
+   "peliculaUrl": "/peliculas/cobarde",
+   "grupos": [
+    {
+     "tecnologiaNombre": "Comfort Plus 2D",
+     "idioma": "Subtitulada",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "13:15",
+       "horaComienzoAjustada": "13:45",
+       "mismoDia": false,
+       "codFuncion": 229835,
+       "codTecnologia": 5
+      },
+      {
+       "horaComienzoOriginal": "15:30",
+       "horaComienzoAjustada": "16:00",
+       "mismoDia": false,
+       "codFuncion": 229845,
+       "codTecnologia": 5
+      },
+      {
+       "horaComienzoOriginal": "17:45",
+       "horaComienzoAjustada": "18:15",
+       "mismoDia": false,
+       "codFuncion": 229855,
+       "codTecnologia": 5
+      },
+      {
+       "horaComienzoOriginal": "20:00",
+       "horaComienzoAjustada": "20:30",
+       "mismoDia": false,
+       "codFuncion": 229865,
+       "codTecnologia": 5
+      },
+      {
+       "horaComienzoOriginal": "22:20",
+       "horaComienzoAjustada": "22:50",
+       "mismoDia": false,
+       "codFuncion": 229868,
+       "codTecnologia": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codPelicula": 257,
+   "peliculaUrl": "/peliculas/puedes-verlo-todo",
+   "grupos": [
+    {
+     "tecnologiaNombre": "2D",
+     "idioma": "Subtitulada",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "19:00",
+       "horaComienzoAjustada": "19:30",
+       "mismoDia": false,
+       "codFuncion": 229852,
+       "codTecnologia": 1
+      },
+      {
+       "horaComienzoOriginal": "15:00",
+       "horaComienzoAjustada": "15:30",
+       "mismoDia": false,
+       "codFuncion": 230041,
+       "codTecnologia": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codPelicula": 285,
+   "peliculaUrl": "/peliculas/sanguine",
+   "grupos": [
+    {
+     "tecnologiaNombre": "2D",
+     "idioma": "Subtitulada",
+     "nomTipoSala": "Normal",
+     "funciones": [
+      {
+       "horaComienzoOriginal": "20:25",
+       "horaComienzoAjustada": "20:55",
+       "mismoDia": false,
+       "codFuncion": 230102,
+       "codTecnologia": 1
+      },
+      {
+       "horaComienzoOriginal": "22:25",
+       "horaComienzoAjustada": "22:55",
+       "mismoDia": false,
+       "codFuncion": 230103,
+       "codTecnologia": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

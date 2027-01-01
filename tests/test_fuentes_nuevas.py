@@ -4,6 +4,7 @@ Muestras reales guardadas en tests/fixtures/fuentes/ (las de Multiplex y Showcas
 """
 import datetime
 import pathlib
+import json
 import unittest
 from unittest import mock
 
@@ -115,101 +116,156 @@ class TestUnicaSemanal(unittest.TestCase):
 
 
 class TestMultiplex(unittest.TestCase):
+    """Muestras reales del 1/1/2027 (sitio rediseñado): home recortada + horarios de Belgrano del 2/1."""
+    DIA = "2027-01-02"
+
     def setUp(self):
-        self.p = multiplex.parsear(leer("multiplex-recorte.html"))
+        self.home = multiplex.parsear_home(leer("multiplex-home-recorte.html"))
+        self.cuerpo = leer("multiplex-horarios-182-2027-01-02.json")
+        self.fs = multiplex.parsear_horarios(self.cuerpo, self.DIA, "182", self.home["titulos"])
 
     def test_complejo_por_etiqueta(self):
-        self.assertEqual(self.p["complejos"]["Multiplex Belgrano"], "182")
-        self.assertEqual(self.p["complejos"]["Multiplex Lavalle"], "184")
+        self.assertEqual(self.home["complejos"]["Multiplex Belgrano"], "182")
+        self.assertEqual(self.home["complejos"]["Multiplex Lavalle"], "184")
+        self.assertNotIn("Multiplex Todos", self.home["complejos"])
 
-    def test_titulo_idioma_formato_y_deduplicado(self):
-        belgrano = [f for f in self.p["funciones"] if f["complejo"] == "182"]
-        ids = [f["id"] for f in self.p["funciones"]]
-        self.assertEqual(len(ids), len(set(ids)))           # la función repetida en la muestra se deduplicó
-        duna = [f for f in belgrano if f["titulo"] == "Duna: Parte Tres"]
-        self.assertTrue(duna and all(f["lang"] == "S" for f in duna))
-        self.assertEqual(duna[0]["fmt"], "COMFORT PLUS 2D")
-        espanol = [f for f in self.p["funciones"] if f["titulo"] == "La Caja Del Demonio"]
-        self.assertTrue(all(f["lang"] == "D" and f["fmt"] == "" for f in espanol))   # 2D común queda vacío
+    def test_titulo_hora_idioma_y_formato(self):
+        self.assertEqual(len(self.fs), 43)                                   # todas las del JSON
+        self.assertEqual(len({f["id"] for f in self.fs}), 43)
+        self.assertTrue(all(f["dia"] == self.DIA and f["complejo"] == "182" for f in self.fs))
+        av = [f for f in self.fs if f["titulo"] == "AVENGERS:DOOMSDAY"]
+        # la hora es la de comienzo (13:30), no la «ajustada» de venta (14:00)
+        self.assertEqual((av[0]["h"], av[0]["fmt"], av[0]["lang"]), ("13:30", "2D XTREMO", "S"))
+        self.assertTrue(any(f["fmt"] == "4D + 3D INFINITY VISION" and f["lang"] == "D" for f in av))
+        self.assertTrue(any(f["fmt"] == "" for f in self.fs))              # 2D común queda vacío
+        self.assertEqual({f["lang"] for f in self.fs}, {"S", "D"})
 
-    def test_noche_de_cine_usa_dia_y_no_dia_real(self):
-        # 00:05 de la madrugada del 16/12: el sitio la lista en la noche del 15 (dia) con dia_real 16.
-        f = next(f for f in self.p["funciones"] if f["id"] == "225531")
-        self.assertEqual((f["dia"], f["h"]), ("2026-12-15", "00:05"))
+    def _json(self, funciones, cod=205):
+        return json.dumps({"allowSale": True, "peliculas": [{"codPelicula": cod, "grupos": [
+            {"tecnologiaNombre": "2D", "idioma": "Subtitulada", "funciones": funciones}]}]})
 
-    def test_cartelera_por_nombre_de_complejo(self):
-        with mock.patch.object(multiplex, "get", return_value=leer("multiplex-recorte.html")), \
-                mock.patch.dict(multiplex._MEMO, clear=True):
-            belgrano = multiplex.cartelera("Multiplex Belgrano", "https://m.test/")
-            lavalle = multiplex.cartelera("Multiplex Lavalle", "https://m.test/")
-            self.assertTrue(belgrano and all(f["complejo"] == "182" for f in belgrano))
-            self.assertTrue(lavalle and all(f["complejo"] == "184" for f in lavalle))
+    def test_trasnoche_queda_en_su_noche_y_mismo_dia_en_la_anterior(self):
+        cuerpo = self._json([
+            {"horaComienzoOriginal": "00:30", "mismoDia": True, "codFuncion": 1},    # madrugada del 2: noche del 1
+            {"horaComienzoOriginal": "22:00", "mismoDia": False, "codFuncion": 2},
+            {"horaComienzoOriginal": "0:15", "mismoDia": False, "codFuncion": 3}])   # madrugada del 3: noche del 2
+        fs = multiplex.parsear_horarios(cuerpo, self.DIA, "182", self.home["titulos"])
+        self.assertEqual([(f["dia"], f["h"]) for f in fs],
+                         [("2027-01-01", "00:30"), ("2027-01-02", "22:00"), ("2027-01-02", "00:15")])
+
+    def test_pelicula_sin_titulo_en_la_home_no_se_inventa(self):
+        cuerpo = self._json([{"horaComienzoOriginal": "20:00", "mismoDia": False, "codFuncion": 9}], cod=99999)
+        self.assertEqual(multiplex.parsear_horarios(cuerpo, self.DIA, "182", self.home["titulos"]), [])
+
+    def test_respuesta_que_no_es_json_es_error(self):
+        for cuerpo in ("", "<html>Just a moment...</html>", '{"otra": 1}'):
             with self.assertRaises(ValueError):
-                multiplex.cartelera("Multiplex Marte", "https://m.test/")
+                multiplex.parsear_horarios(cuerpo, self.DIA, "182", {})
+
+    def _get(self, pedidos, horarios=None):
+        def get(url, **kw):
+            pedidos.append(url)
+            if "HorariosPorComplejo" not in url:
+                return leer("multiplex-home-recorte.html")
+            return self.cuerpo if horarios is None else horarios(url)
+        return get
+
+    def test_cartelera_un_pedido_por_dia_y_home_una_sola_vez(self):
+        pedidos = []
+        with mock.patch.object(multiplex, "get", self._get(pedidos)), mock.patch.dict(multiplex._MEMO, clear=True):
+            belgrano = multiplex.cartelera("Multiplex Belgrano", "https://m.test/", ["2027-01-02", "2027-01-03"])
+            lavalle = multiplex.cartelera("Multiplex Lavalle", "https://m.test/", ["2027-01-02"])
+            with self.assertRaises(ValueError):
+                multiplex.cartelera("Multiplex Marte", "https://m.test/", ["2027-01-02"])
+        self.assertEqual(pedidos, ["https://m.test/",
+                                   "https://m.test/Cartelera/HorariosPorComplejo?codComplejo=182&fecha=2027-01-02",
+                                   "https://m.test/Cartelera/HorariosPorComplejo?codComplejo=182&fecha=2027-01-03",
+                                   "https://m.test/Cartelera/HorariosPorComplejo?codComplejo=184&fecha=2027-01-02"])
+        # la misma muestra respondió los dos días: las funciones repetidas (mismo id) no se duplican
+        self.assertEqual(len(belgrano), 43)
+        self.assertTrue(all(f["complejo"] == "182" for f in belgrano))
+        self.assertTrue(lavalle and all(f["complejo"] == "184" for f in lavalle))
+
+    def test_un_dia_caido_no_tira_la_sala_y_todos_caidos_es_error(self):
+        un_dia = lambda url: self.cuerpo if url.endswith("2027-01-02") else ""
+        with mock.patch.object(multiplex, "get", self._get([], un_dia)), mock.patch.dict(multiplex._MEMO, clear=True):
+            self.assertEqual(len(multiplex.cartelera("Multiplex Belgrano", "https://m.test/", ["2027-01-02", "2027-01-03"])), 43)
+        with mock.patch.object(multiplex, "get", self._get([], lambda url: "")), mock.patch.dict(multiplex._MEMO, clear=True):
+            with self.assertRaises(ValueError):
+                multiplex.cartelera("Multiplex Belgrano", "https://m.test/", ["2027-01-02", "2027-01-03"])
 
     def test_pagina_sin_complejos_es_error_no_vacio(self):
         with mock.patch.object(multiplex, "get", return_value="<html>Just a moment...</html>"), \
                 mock.patch.dict(multiplex._MEMO, clear=True):
             with self.assertRaises(ValueError):
-                multiplex.cartelera("Multiplex Belgrano", "https://m.test/")
+                multiplex.cartelera("Multiplex Belgrano", "https://m.test/", ["2027-01-02"])
 
     def test_unify_recorta_a_la_ventana_y_ordena_trasnoche_al_final(self):
-        dias = ["2026-12-15", "2026-12-16"]
-        datos = [f for f in self.p["funciones"] if f["complejo"] == "182"] + \
-                [dict(f, dia="2027-01-30") for f in self.p["funciones"][:1] if f["complejo"] == "182"]
-        films = unify.construir([(padron("multiplex-belgrano"), datos)], {}, dias, "2026-12-15")
+        dias = ["2027-01-02", "2027-01-03"]
+        trasnoche = dict(self.fs[0], h="00:05", id="x1")
+        datos = self.fs + [trasnoche, dict(self.fs[0], dia="2027-02-20", id="x2")]
+        films = unify.construir([(padron("multiplex-belgrano"), datos)], {}, dias, "2027-01-02")
         av = films["AVENGERS DOOMSDAY"]["cines"]["multiplex-belgrano"]
-        self.assertEqual(sorted(av), dias)
-        self.assertEqual([r["h"] for r in av["2026-12-15"]], ["00:05"])
-        self.assertEqual(av["2026-12-15"][0]["lang"], "S")
-        con_todo = unify.construir([(padron("multiplex-belgrano"), self.p["funciones"])], {}, ["2026-12-15"], "2026-12-15")
-        duna = con_todo["DUNA PARTE TRES"]["cines"]["multiplex-belgrano"]["2026-12-15"]
-        self.assertEqual([r["h"] for r in duna], ["12:50", "19:00"])
-        self.assertNotIn("multiplex-lavalle", con_todo["DUNA PARTE TRES"]["cines"])
+        self.assertEqual(list(av), ["2027-01-02"])                           # lo de febrero quedó afuera
+        self.assertEqual(av["2027-01-02"][0]["h"], "13:00")
+        self.assertEqual(av["2027-01-02"][-1]["h"], "00:05")
+        self.assertNotIn("multiplex-lavalle", films["DUNA PARTE TRES"]["cines"])
 
 
 class TestShowcase(unittest.TestCase):
+    """Muestra real del 1/1/2027 a las 19 h (sitio rediseñado)."""
+    def setUp(self):
+        self.pagina = leer("showcase-belgrano-2027-01-01.html")
+        self.r = showcase.parsear(self.pagina)
+
     def test_parseo(self):
-        r = showcase.parsear(leer("showcase-belgrano-recorte.html"))
-        self.assertEqual(len(r), 8)
-        poder = next(p for p in r if p["titulo"] == "El poder de la red")
-        self.assertEqual((poder["duracion"], poder["clasificacion"]), (112, "G"))
-        self.assertEqual([f["h"] for f in poder["funciones"]], ["16:40", "19:15", "21:50"])
-        mi_hijo = next(p for p in r if p["titulo"] == "¿Querés ser mi hijo?")
-        self.assertEqual([(f["h"], f["lang"]) for f in mi_hijo["funciones"]], [("19:55", "D"), ("22:10", "D")])
+        self.assertEqual(len(self.r), 7)
+        self.assertEqual(sum(len(p["funciones"]) for p in self.r), self.pagina.count('class="hora"'))
+        duna = next(p for p in self.r if p["titulo"] == "Duna: parte tres")
+        self.assertEqual((duna["duracion"], duna["clasificacion"]), (150, "R-13"))
+        self.assertEqual([(f["h"], f["fmt"], f["lang"]) for f in duna["funciones"]],
+                         [("19:25", "", "S"), ("22:30", "", "S")])
 
-    def test_dos_idiomas_en_el_mismo_menu(self):
-        # Observado en la web real: un solo <p> con una linea por idioma («2D-Doblada 17:10» / «2D-Subtitulado ...»)
-        r = showcase.parsear(leer("showcase-belgrano-recorte.html"))
-        clay = next(p for p in r if p["titulo"] == "Clayface")
-        self.assertEqual(sorted((f["h"], f["lang"]) for f in clay["funciones"]),
-                         [("15:05", "S"), ("17:10", "D"), ("17:40", "S"), ("20:10", "S"), ("22:35", "S")])
-        sf = next(p for p in r if p["titulo"] == "Street Fighter")
-        self.assertEqual([(f["h"], f["lang"]) for f in sf["funciones"]], [("17:15", "D"), ("19:40", "S")])
+    def test_formato_idioma_y_sala_especial_por_funcion(self):
+        av = next(p for p in self.r if p["titulo"] == "Avengers: doomsday")
+        self.assertEqual(sorted((f["h"], f["fmt"], f["lang"]) for f in av["funciones"]),
+                         [("18:50", "", "S"), ("19:05", "", "D"), ("19:20", "2D INFINITY VISION", "S"),
+                          ("21:25", "", "D"), ("21:40", "", "S"), ("22:20", "", "D"),
+                          ("22:35", "2D INFINITY VISION", "S")])
+        ju = next(p for p in self.r if p["titulo"].startswith("Jumanji"))
+        self.assertIn({"h": "19:00", "fmt": "3D", "lang": "D"}, ju["funciones"])
+        self.assertEqual({f["lang"] for p in self.r for f in p["funciones"]}, {"S", "D"})
 
-    def test_idioma_castellano_es_doblada(self):
-        r = showcase.parsear(leer("showcase-belgrano-recorte.html"))
-        langs = {f["lang"] for p in r for f in p["funciones"]}
-        self.assertEqual(langs, {"S", "D"})
+    def test_formato_suelto(self):
+        self.assertEqual(showcase._formato("2D · Subtitulada"), ("", "S"))
+        self.assertEqual(showcase._formato("3D · Doblada"), ("3D", "D"))
+        self.assertEqual(showcase._formato("4D · Castellano D-Box"), ("4D D-BOX", "D"))
+        self.assertEqual(showcase._formato(""), ("", ""))
 
-    def test_formato_distinto_de_2d_se_conserva(self):
-        html = ('movie-guide-title">Peli</h4><p>Duración: 100 minutos</p>'
-                '<ul class="dropdown-menu ulSelector menu-text"><p>3D-Castellano 18:00</p><p>2D-Subtitulado 21:00</p></ul>')
-        r = showcase.parsear(html)
-        self.assertEqual(r[0]["funciones"], [{"h": "18:00", "fmt": "3D", "lang": "D"},
-                                             {"h": "21:00", "fmt": "", "lang": "S"}])
+    def test_pagina_vieja_o_desafio_de_bots_da_vacio(self):
+        self.assertEqual(showcase.parsear("<html>Just a moment...</html>"), [])
+
+    def test_cartelera_exige_que_el_dia_activo_sea_el_de_la_corrida(self):
+        import datetime
+        self.assertEqual(showcase.dia_activo(self.pagina), "2027-01-01")
+        with mock.patch.object(showcase, "get", return_value=self.pagina):
+            self.assertEqual(len(showcase.cartelera("https://s.test/", datetime.date(2027, 1, 1))), 7)
+            with self.assertRaises(ValueError):                              # no se cuelgan horarios de otro día
+                showcase.cartelera("https://s.test/", datetime.date(2027, 1, 2))
+        with mock.patch.object(showcase, "get", return_value=""):
+            with self.assertRaises(ValueError):
+                showcase.cartelera("https://s.test/", datetime.date(2027, 1, 1))
 
     def test_unify_solo_hoy(self):
-        r = showcase.parsear(leer("showcase-belgrano-recorte.html"))
-        dias = ["2026-10-27", "2026-10-28", "2026-10-29"]
-        films = unify.construir([(padron("showcase-belgrano"), r)], {}, dias, "2026-10-27")
-        self.assertEqual(len(films), 8)
+        dias = ["2027-01-01", "2027-01-02", "2027-01-03"]
+        films = unify.construir([(padron("showcase-belgrano"), self.r)], {}, dias, "2027-01-01")
+        self.assertEqual(len(films), 7)
         for f in films.values():
-            self.assertEqual(list(f["cines"]["showcase-belgrano"]), ["2026-10-27"])
-        clay = films["CLAYFACE"]["cines"]["showcase-belgrano"]["2026-10-27"]
-        self.assertEqual([r["h"] for r in clay], ["15:05", "17:10", "17:40", "20:10", "22:35"])
+            self.assertEqual(list(f["cines"]["showcase-belgrano"]), ["2027-01-01"])
+        av = films["AVENGERS DOOMSDAY"]["cines"]["showcase-belgrano"]["2027-01-01"]
+        self.assertEqual([r["h"] for r in av], ["18:50", "19:05", "19:20", "21:25", "21:40", "22:20", "22:35"])
         # si la fecha de la corrida no está en la ventana, no inventa un día
-        self.assertEqual(unify.construir([(padron("showcase-belgrano"), r)], {}, dias, "2026-11-30"), {})
+        self.assertEqual(unify.construir([(padron("showcase-belgrano"), self.r)], {}, dias, "2027-02-28"), {})
 
 
 class TestUnicaDiarioEnUnify(unittest.TestCase):
