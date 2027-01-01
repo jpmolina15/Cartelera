@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from carteleras import http, tmdb, unify, vista
 from carteleras import salas as salas_mod
 from carteleras.render import render
+from carteleras import catalogo
 from carteleras.sources import atlas, cinemark, linda, multiplex, rt, showcase, unica
 
 RAIZ = pathlib.Path(__file__).resolve().parent
@@ -157,6 +158,12 @@ def main():
     ap.add_argument("--sin-puntajes", action="store_true")
     ap.add_argument("--cache-tmdb", default=str(tmdb.CACHE_RUTA),
                     help="caché de ids de TMDb (se commitea; sin datos sensibles)")
+    ap.add_argument("--catalogo", default=str(catalogo.SEMILLA),
+                    help="watchlist.csv exportada de Letterboxd: semilla del catálogo «En casa» (si no existe, no hay catálogo)")
+    ap.add_argument("--cache-catalogo", default=str(catalogo.CACHE_RUTA),
+                    help="caché del catálogo (ids, títulos y plataformas de TMDb; sin credenciales)")
+    ap.add_argument("--afiches-tmdb", action="store_true",
+                    help="el catálogo muestra los afiches de TMDb (image.tmdb.org) en vez de los ilustrados")
     ap.add_argument("--diagnostico", action="store_true",
                     help="para cada película sin match de TMDb, imprime los 3 primeros candidatos y por qué se descartaron")
     args = ap.parse_args()
@@ -227,6 +234,10 @@ def main():
                 if v:
                     films[k].update(rt=v["critica"], rt_pub=v["publico"], rt_url=v["url"])
 
+    cat, cstats = [], None
+    if not args.sin_puntajes:
+        cat, cstats = catalogo.armar(args.catalogo, args.cache_catalogo, token)
+
     efectivas = [sala for sala, _ in crudos]
     por_sala = {sala["id"]: sum(1 for f in films.values() if sala["id"] in f["cines"])
                 for sala in efectivas}
@@ -243,7 +254,7 @@ def main():
                                    "con_datos": por_sala[s["id"]] > 0,
                                    "dias_con_datos": dias_sala[s["id"]]}
                          for s in efectivas},
-               "sin_datos": vacias}
+               "sin_datos": vacias, "catalogo": cat, "afiches_tmdb": bool(args.afiches_tmdb)}
     pathlib.Path(args.json).write_text(
         json.dumps(dataset, ensure_ascii=False, indent=1), encoding="utf-8")
     render_ok = True
@@ -271,6 +282,10 @@ def main():
               f"pedidos_tmdb={tstats['pedidos']}")
         if token and tstats["sin_match"]:
             print("sin_tmdb_id=" + " | ".join(tstats["sin_match"]))
+    if cstats:
+        print(f"catalogo={cstats['con_id']}/{cstats['total']} con_plataforma={cstats['con_plataforma']} "
+              f"nuevas={cstats['nuevas']} refrescadas={cstats['refrescadas']} pendientes={cstats['pendientes']} "
+              f"sin_match={len(cstats['sin_match'])} pedidos_catalogo={cstats['pedidos']}")
     for sala in efectivas:
         c = sala["id"]
         print(f"{c}={por_sala[c]} dias={len(dias_sala[c])} alcance={sala['alcance']} "

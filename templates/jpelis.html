@@ -29,8 +29,10 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 32px;padding-block
 .fl [aria-pressed=true]{background:var(--lt);color:var(--dk);border-color:var(--lt)}
 .wall{display:grid;align-items:start;grid-template-columns:repeat(5,1fr);gap:30px clamp(14px,1.8vw,26px);padding-bottom:48px}
 @media(max-width:1000px){.wall{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){.wall{grid-template-columns:1fr 1fr}.fl input{width:100%}}
-.p svg{display:block;width:100%;border-radius:3px;box-shadow:0 16px 28px -14px rgba(15,0,3,.9);transition:transform .3s}
-.p:hover svg{transform:translateY(-6px)}
+.p svg,.p .po{display:block;width:100%;border-radius:3px;box-shadow:0 16px 28px -14px rgba(15,0,3,.9);transition:transform .3s}
+.po{aspect-ratio:2/3;object-fit:cover;background:var(--dk)}
+.p:hover svg,.p:hover .po{transform:translateY(-6px)}
+.cn{padding-block:0 18px;color:var(--mut)}
 .p b{display:block;margin-top:12px;line-height:1.22}.p span{font-size:14.5px;color:var(--mut)}
 .av{background:#f0b95a;color:#3d0710;padding-block:12px;font-weight:600}
 .dl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-block:0 20px;color:var(--mut)}.dl p{max-width:70ch}.dl a{color:var(--lt)}.dl input[type=file]{max-width:100%}.dl button{min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--lt);font-weight:600}
@@ -39,7 +41,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 32px;padding-block
 .back{min-height:44px;font-weight:600}
 .fg{display:grid;gap:26px 60px;margin-top:6px}
 @media(min-width:820px){.fg{grid-template-columns:minmax(240px,350px) 1fr;align-items:center}}
-.fg>div>svg{display:block;width:100%;max-width:350px;border-radius:4px}
+.fg>div>svg,.fg>div>.po{display:block;width:100%;max-width:350px;border-radius:4px}
 .fg h2{font-size:clamp(36px,4.8vw,68px);line-height:1}
 .da{color:var(--mut);margin-top:12px}.si{font-size:19px;line-height:1.45;margin-top:14px;max-width:56ch}
 .sc{display:flex;flex-wrap:wrap;gap:14px 44px;margin-top:24px}
@@ -74,12 +76,13 @@ footer{padding-block:16px 26px;font-size:14px;color:var(--mut)}footer p{max-widt
 </style>
 </head>
 <body>
-<header class="x"><button class="logo" id="lo" type="button">jpelis</button><div class="seg" role="group" aria-label="Por dónde empezar"><button type="button" id="mp" aria-pressed="true">Elijo la peli</button><button type="button" id="mc" aria-pressed="false">Elijo el cine</button></div></header>
+<header class="x"><button class="logo" id="lo" type="button">jpelis</button><div class="seg" role="group" aria-label="Por dónde empezar"><button type="button" id="mp" aria-pressed="true">Elijo la peli</button><button type="button" id="mc" aria-pressed="false">Elijo el cine</button><button type="button" id="me" aria-pressed="false" hidden>Veo en casa</button></div></header>
 <p class="av x" id="av" hidden></p>
 <main>
 <div id="v1"><div class="hd x"><h1>¿Qué vemos hoy?</h1><div class="fl" id="fl"><input id="q" type="search" placeholder="Título, género o director" aria-label="Buscar por título, género o director"></div></div><div class="dl x" id="dl" hidden><p>Traé tus películas guardadas: en Letterboxd entrá a Settings, Data, Export, y elegí acá el .zip o el archivo watchlist.csv. Se lee en tu dispositivo y no se envía a ningún lado.</p><input type="file" id="df" accept=".zip,.csv" aria-label="Archivo exportado de Letterboxd"><span id="dm" role="status"></span><button type="button" id="db" hidden>Borrar mi lista</button></div><div class="wall x" id="w"></div><p class="none x" id="no" hidden>No hay ninguna con esa combinación. Probá sacar un filtro.</p></div>
 <div id="v2" hidden></div>
 <div id="v3" hidden><div class="hd x"><h1>¿Qué dan cerca?</h1><div class="fl"><select id="ba" aria-label="Desde qué barrio salís"></select></div></div><div class="cg x"><div><svg class="ra" id="ra" viewBox="0 0 400 400" role="img" aria-label="Salas alrededor del barrio elegido"></svg><div class="ls" id="ls"></div></div><div id="cd"></div></div></div>
+<div id="v4" hidden><div class="hd x"><h1>¿Qué vemos en casa?</h1><div class="fl" id="cf"><input id="cq" type="search" placeholder="Título, género o director" aria-label="Buscar en el catálogo por título, género o director"></div></div><p class="cn x" id="cn" role="status"></p><div class="wall x" id="cw"></div><p class="none x" id="cno" hidden>No hay ninguna con esa combinación. Probá sacar un filtro.</p></div>
 </main>
 <footer class="x"><p id="pie"></p><p class="fi-jp">Desarrollado por <a href="https://molinajp.com" target="_blank" rel="noopener">Molina JP</a></p></footer>
 <script id="d" type="application/json">/*DATA*/</script>
@@ -138,7 +141,9 @@ const afiche=v=>{const h=hsh(v.t),c=PAL[h%PAL.length],W=v.t.split(/\s+/),bod=h>>
  return bg(c[0])+(DIB[v.e]||DIB.otro)(c,h)+`<rect y="200" width="200" height="100" fill="${c[3]}"/>`+T(l.map(x=>e(bod?x:x.toUpperCase())),100,+y.toFixed(1),+s.toFixed(1),lum(c[3])>.5?'#1d1417':'#fff6ea',bod?BO:LG,'middle',.95)};
 const lum=x=>{const n=parseInt(x.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
 const e=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const dec=(n,k=1)=>n.toFixed(k).replace('.',','),svg=(k,o)=>`<svg viewBox="0 0 200 300" ${o?'aria-hidden="true"':`role="img" aria-label="Afiche ilustrado de ${e(F[k].t)}"`}>${A[F[k].a]||afiche(F[k])}</svg>`,K=Object.keys(F);
+const dec=(n,k=1)=>n.toFixed(k).replace('.',','),ilu=(k,o)=>`<svg viewBox="0 0 200 300" ${o?'aria-hidden="true"':`role="img" aria-label="Afiche ilustrado de ${e(F[k].t)}"`}>${A[F[k].a]||afiche(F[k])}</svg>`,svg=(k,o)=>F[k].po?`<img class="po" data-po="${e(k)}" data-o="${o?1:''}" src="https://image.tmdb.org/t/p/w342${e(F[k].po)}" alt="${o?'':'Afiche de '+e(F[k].t)}" loading="lazy" width="342" height="513">`:ilu(k,o),K=Object.keys(F);
+// Si el afiche de TMDb no carga, queda el ilustrado.
+document.addEventListener('error',x=>{const i=x.target;if(i.dataset&&i.dataset.po&&F[i.dataset.po])i.outerHTML=ilu(i.dataset.po,i.dataset.o)},true);
 // Solo cuenta lo que todavía se puede ver: los días que pasaron y las funciones de hoy que ya empezaron no aparecen.
 const BA=new Date().toLocaleString('sv-SE',{timeZone:'America/Argentina/Buenos_Aires'}),AH=+BA.slice(11,13)*60+ +BA.slice(14,16),mh=h=>{const [a,b]=h.split(':').map(Number);return(a<5?a+24:a)*60+b};
 const noche=AH<300,hoy=noche?new Date(Date.parse(BA.slice(0,10)+'T12:00Z')-864e5).toISOString().slice(0,10):BA.slice(0,10),AM=noche?AH+1440:AH,vieja=!D.includes(hoy)&&D[D.length-1]<hoy;
@@ -150,24 +155,24 @@ const card=(k,s)=>`<button type="button" class="p" data-k="${e(k)}">${svg(k,1)}<
 const nota=k=>{const n=(F[k].n||[]).map(x=>parseFloat(x[0].replace(',','.'))*(x[0].includes('%')?1:10));return n.length?n.reduce((a,b)=>a+b)/n.length:0};
 let gua=null;
 const FL={cine:['Hoy en cines',k=>DI.includes(D.indexOf(hoy))&&has(k,D.indexOf(hoy))],plat:['En plataformas',k=>F[k].p],top:['Las mejor puntuadas',k=>nota(k)>=75],arg:['Cine argentino',k=>/Argentina/.test(F[k].o||'')],corta:['Menos de dos horas',k=>F[k].m<120],mias:['Mis guardadas',k=>gua&&F[k].w&&gua.has(String(F[k].w[0]))]},on=new Set;
-$('#fl').insertAdjacentHTML('beforeend',Object.entries(FL).filter(([k,f])=>k==='mias'||K.some(f[1])).map(([k,f])=>`<button type="button" data-f="${k}" aria-pressed="false" ${k==='mias'?'hidden':''}>${f[0]}</button>`).join('')+(TM?'<button type="button" id="dx" aria-expanded="false">Mi lista de Letterboxd</button>':''));
+$('#fl').insertAdjacentHTML('beforeend',Object.entries(FL).filter(([k,f])=>k==='mias'||K.some(k=>F[k].ca!==2&&f[1](k))).map(([k,f])=>`<button type="button" data-f="${k}" aria-pressed="false" ${k==='mias'?'hidden':''}>${f[0]}</button>`).join('')+(TM?'<button type="button" id="dx" aria-expanded="false">Mi lista de Letterboxd</button>':''));
 const nz=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const wall=()=>{const q=nz($('#q').value.trim()),l=K.filter(k=>viva(k)&&[...on].every(f=>FL[f][1](k))&&nz([F[k].t,F[k].g,F[k].d,F[k].o].join(' ')).includes(q));$('#w').innerHTML=l.map(k=>card(k)).join('');$('#no').hidden=!!l.length};
+const wall=()=>{const q=nz($('#q').value.trim()),l=K.filter(k=>F[k].ca!==2&&viva(k)&&[...on].every(f=>FL[f][1](k))&&nz([F[k].t,F[k].g,F[k].d,F[k].o].join(' ')).includes(q));$('#w').innerHTML=l.map(k=>card(k)).join('');$('#no').hidden=!!l.length};
 $('#fl').onclick=x=>{const b=x.target.closest('[data-f]');if(!b)return;const k=b.dataset.f;on.has(k)?on.delete(k):on.add(k);b.setAttribute('aria-pressed',on.has(k));wall()};
 $('#q').oninput=wall;
 let from=1,yb=0;
 if(vieja){$('#av').hidden=false;$('#av').textContent='Esta cartelera es del '+DN[D.length-1].toLowerCase()+' y puede estar desactualizada. Confirmá el horario en la página de la sala.'}
 $('#pie').textContent=`Cartelera de la Ciudad de Buenos Aires relevada el ${REL}. Cada horario lleva a la página de la sala. Puntajes de Rotten Tomatoes${TM?' y TMDB':''}. Salas de autor: agenda cultural del Gobierno de la Ciudad de Buenos Aires (CC BY 2.5 AR). Los afiches son ilustraciones propias, no los oficiales.${TM?' This product uses the TMDB API but is not endorsed or certified by TMDB. Dónde verla en casa: JustWatch.':''}`;
-const view=n=>{[1,2,3].forEach(i=>$('#v'+i).hidden=i!==n);if(n!==2){from=n;$('#mp').setAttribute('aria-pressed',n===1);$('#mc').setAttribute('aria-pressed',n===3)}};
+const view=n=>{[1,2,3,4].forEach(i=>$('#v'+i).hidden=i!==n);if(n!==2){from=n;$('#mp').setAttribute('aria-pressed',n===1);$('#mc').setAttribute('aria-pressed',n===3);$('#me').setAttribute('aria-pressed',n===4)}};
 // barrios de salida: centro aproximado
 const B={Belgrano:[-34.562,-58.456],Boedo:[-34.63,-58.419],Caballito:[-34.619,-58.441],Chacarita:[-34.587,-58.454],Colegiales:[-34.574,-58.449],Flores:[-34.633,-58.464],'La Boca':[-34.635,-58.363],Almagro:[-34.609,-58.421],Núñez:[-34.546,-58.463],Palermo:[-34.583,-58.425],Recoleta:[-34.588,-58.397],Saavedra:[-34.554,-58.486],'San Nicolás':[-34.604,-58.381],'San Telmo':[-34.621,-58.373],'Villa Crespo':[-34.599,-58.439],'Villa Devoto':[-34.6,-58.513],'Villa Urquiza':[-34.572,-58.487]};let ba='Almagro',cin;try{const g=localStorage.getItem('jpelis-barrio');if(B[g])ba=g}catch{}
 const KX=111.32*Math.cos(34.6*Math.PI/180),dx=(s,b=B[ba])=>[(s[3]-b[1])*KX,-(s[2]-b[0])*111.32],km=s=>Math.hypot(...dx(s)),near=()=>Object.keys(S).filter(c=>S[c][7]).sort((a,b)=>km(S[a])-km(S[b]));
-const dato=v=>{const a=[v.g,v.g&&v.o==='Argentina'?'':v.o,v.m&&v.m+' minutos'].filter(Boolean).join(', ');return(a?a+'. ':'')+(v.d?'Dirige '+v.d+'.':'')};
+const dato=v=>{const a=[v.g,v.g&&v.o==='Argentina'?'':v.o,v.y,v.m&&v.m+' minutos'].filter(Boolean).join(', ');return(a?a+'. ':'')+(v.d?'Dirige '+v.d+'.':'')};
 const film=(k,first=true)=>{const v=F[k];if(first&&!$('#v'+from).hidden)yb=scrollY;let d=DI.find(i=>has(k,i));const q=(v.q||[]).filter(([o])=>viva(o)),im=v.im?`https://www.imdb.com/title/${v.im}/reviews/`:`https://www.imdb.com/find/?q=${encodeURIComponent(v.t)}`;
  $('#v2').innerHTML=`<div class="fi x"><button type="button" class="back">← Volver</button><div class="fg"><div>${svg(k)}</div><div><h2 tabindex="-1">${e(v.t)}</h2><p class="da">${e(dato(v))}</p>${v.s?`<p class="si">${e(v.s)}</p>`:''}${v.n?`<div class="sc">${v.n.map(n=>`<div><b>${e(n[0])}</b>${n[2]?`<a href="${e(n[2])}" target="_blank" rel="noopener">${e(n[1])}</a>`:`<span>${e(n[1])}</span>`}</div>`).join('')}</div>`:''}<ul class="cr">${(v.c||[]).map(c=>`<li><a href="${e(c[1])}" target="_blank" rel="noopener">${e(c[0])}</a> <span>${e(c[2])}</span></li>`).join('')}${v.u?`<li><a href="${e(v.u)}" target="_blank" rel="noopener">Programa del ciclo</a></li>`:`<li><a href="${e(v.lb||'https://letterboxd.com/search/films/'+encodeURIComponent(v.t)+'/')}" target="_blank" rel="noopener">Letterboxd</a> <span>${v.lb?'Puntaje, reseñas y tu lista':'Buscarla'}</span></li><li><a href="${im}" target="_blank" rel="noopener">IMDb</a> <span>${v.im?'Reseñas del público':'Buscarla'}</span></li>`}</ul></div></div></div>
  <div class="wh x"><div class="wt"><h3>Dónde verla</h3>${d===undefined?'':`<div class="dy" role="group" aria-label="Día">${DI.map(i=>`<button type="button" data-d="${i}" ${has(k,i)?'':'disabled'}>${DN[i]}</button>`).join('')}</div>`}</div><ul></ul></div>
  ${q.length?`<div class="mo x"><h3>Si te tienta esta</h3><div class="mm">${q.map(([o,w])=>`<button type="button" class="q" data-k="${e(o)}">${svg(o,1)}<span><b>${e(F[o].t)}</b><span>${e(w)}</span></span></button>`).join('')}</div></div>`:''}`;
- const list=()=>{document.querySelectorAll('.dy button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===d));const cs=d===undefined?[]:near().filter(c=>fu(k,c,d).length),dd=d!==undefined&&D[d]>hoy&&Object.keys(v.h).some(c=>S[c][5]);$('.wh ul').innerHTML=(v.p||[]).map(p=>`<li><div><b>${e(p[0])}</b><span>En tu casa</span></div><div class="h"><a class="go" href="${e(p[1])}" target="_blank" rel="noopener">Está en ${e(p[0])}</a></div></li>`).join('')+cs.map(c=>`<li><div><b>${e(S[c][0])}</b><span>A ${dec(km(S[c]))} km de ${e(ba)}</span></div><div class="h">${fu(k,c,d).map(t=>`<a href="${e(S[c][4])}" target="_blank" rel="noopener">${t}</a>`).join('')}</div></li>`).join('')+(cs.length||v.p?'':'<li><div><b>Ya no quedan funciones en los días publicados.</b></div></li>')+(dd?'<li class="nt" style="display:block">Hay salas que publican su programación día a día: sus horarios aparecen esa mañana.</li>':'')};
+ const list=()=>{document.querySelectorAll('.dy button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===d));const cs=d===undefined?[]:near().filter(c=>fu(k,c,d).length),dd=d!==undefined&&D[d]>hoy&&Object.keys(v.h).some(c=>S[c][5]);$('.wh ul').innerHTML=(v.p||[]).map(p=>`<li><div><b>${e(p[0])}</b><span>En tu casa</span></div><div class="h"><a class="go" href="${e(p[1])}" target="_blank" rel="noopener">Está en ${e(p[0])}</a></div></li>`).join('')+cs.map(c=>`<li><div><b>${e(S[c][0])}</b><span>A ${dec(km(S[c]))} km de ${e(ba)}</span></div><div class="h">${fu(k,c,d).map(t=>`<a href="${e(S[c][4])}" target="_blank" rel="noopener">${t}</a>`).join('')}</div></li>`).join('')+(cs.length||v.p?'':`<li><div><b>${v.ca===2?'Hoy no está en ninguna plataforma por suscripción en la Argentina.':'Ya no quedan funciones en los días publicados.'}</b></div></li>`)+(dd?'<li class="nt" style="display:block">Hay salas que publican su programación día a día: sus horarios aparecen esa mañana.</li>':'')};
  list();const dy=$('.dy');if(dy)dy.onclick=e=>{const b=e.target.closest('button');if(b){d=+b.dataset.d;list()}};
  $('.back').onclick=()=>{view(from);scrollTo(0,yb)};view(2);$('#v2 h2').focus({preventScroll:true});scrollTo(0,0)};
 document.addEventListener('click',e=>{const p=e.target.closest('.p,.q');if(p)film(p.dataset.k,p.classList.contains('p'))});
@@ -182,12 +187,21 @@ $('#v3').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cin=b.dataset.c;
 $('#ba').onchange=x=>{const b=x.target.value;if(b!=='*'){ba=b;cin=null;try{localStorage.setItem('jpelis-barrio',b)}catch{}return cine()}
  opc();navigator.geolocation.getCurrentPosition(p=>{B['acá']=[p.coords.latitude,p.coords.longitude];ba='acá';cin=null;opc();cine()},()=>{$('#av').hidden=false;$('#av').textContent='No se pudo leer tu ubicación. Elegí un barrio de la lista.'},{timeout:1e4})};
 // Lista de Letterboxd: se lee en el dispositivo y solo se guardan los números de película.
-if(TM){const LS='cartelera-caba-watchlist-v1',usar=(ids,t)=>{gua=new Set(ids.map(String));const n=K.filter(k=>viva(k)&&FL.mias[1](k)).length,b=$('[data-f=mias]');b.hidden=false;b.textContent=`Mis guardadas (${n})`;$('#db').hidden=false;$('#dm').textContent=t||'';wall()};
+if(TM){const LS='cartelera-caba-watchlist-v1',usar=(ids,t)=>{gua=new Set(ids.map(String));const n=K.filter(k=>F[k].ca!==2&&viva(k)&&FL.mias[1](k)).length,b=$('[data-f=mias]');b.hidden=false;b.textContent=`Mis guardadas (${n})`;$('#db').hidden=false;$('#dm').textContent=t||'';wall()};
  $('#dx').onclick=()=>{const o=$('#dl').hidden;$('#dl').hidden=!o;$('#dx').setAttribute('aria-expanded',o)};
- $('#df').onchange=async x=>{const f=x.target.files[0];if(!f)return;$('#dm').textContent='Leyendo…';try{const r=WL.cruzarWatchlist(await WL.leerArchivo(f),K.filter(k=>F[k].w).map(k=>{const w=F[k].w;return{tmdb_id:w[0],anio_tmdb:w[1],titulo_en:w[2],titulo_original:w[3],titulo_local:w[4],titulo:F[k].t}}));usar(r.ids,r.ids.length?`Hay ${r.ids.length} en cartel de las ${r.filas} que tenés guardadas.`:`Leímos ${r.filas} guardadas: ninguna está en cartel esta semana.`);try{localStorage.setItem(LS,JSON.stringify({ids:r.ids.map(Number),fecha:hoy}))}catch{}}catch(y){$('#dm').textContent=WL.mensaje(y)}x.target.value=''};
+ $('#df').onchange=async x=>{const f=x.target.files[0];if(!f)return;$('#dm').textContent='Leyendo…';try{const r=WL.cruzarWatchlist(await WL.leerArchivo(f),K.filter(k=>F[k].w&&F[k].ca!==2).map(k=>{const w=F[k].w;return{tmdb_id:w[0],anio_tmdb:w[1],titulo_en:w[2],titulo_original:w[3],titulo_local:w[4],titulo:F[k].t}}));usar(r.ids,r.ids.length?`Hay ${r.ids.length} en cartel de las ${r.filas} que tenés guardadas.`:`Leímos ${r.filas} guardadas: ninguna está en cartel esta semana.`);try{localStorage.setItem(LS,JSON.stringify({ids:r.ids.map(Number),fecha:hoy}))}catch{}}catch(y){$('#dm').textContent=WL.mensaje(y)}x.target.value=''};
  $('#db').onclick=()=>{gua=null;on.delete('mias');const b=$('[data-f=mias]');b.hidden=true;b.setAttribute('aria-pressed',false);$('#db').hidden=true;$('#dm').textContent='';try{localStorage.removeItem(LS)}catch{}wall()};
  try{const g=WL.sanearGuardadas(JSON.parse(localStorage.getItem(LS)||'null'));if(g&&g.ids.length)usar(g.ids)}catch{}}
 $('#mp').onclick=$('#lo').onclick=()=>{view(1);scrollTo(0,0)};$('#mc').onclick=()=>{view(3);scrollTo(0,0)};
+// En casa: el catálogo (películas que no dependen de la cartelera) y en qué plataforma está cada una.
+const CK=K.filter(k=>F[k].ca);
+if(CK.length){const pn={},con=new Set;let sin=false;CK.forEach(k=>(F[k].p||[]).forEach(p=>pn[p[0]]=(pn[p[0]]||0)+1));
+ const enc=k=>DI.some(d=>has(k,d)),sub=k=>{const p=(F[k].p||[]).map(x=>x[0]);return p.length?'En '+(p.length>2?p.slice(0,2).join(', ')+' y '+(p.length-2)+' más':p.join(' y ')):enc(k)?'En cines':'Todavía en ninguna plataforma'};
+ $('#me').hidden=false;$('#cf').insertAdjacentHTML('beforeend',Object.keys(pn).filter(p=>!/ Channel$/.test(p)).sort((a,b)=>pn[b]-pn[a]||a.localeCompare(b)).slice(0,8).map(p=>`<button type="button" data-p="${e(p)}" aria-pressed="false">${e(p)} (${pn[p]})</button>`).join('')+'<button type="button" data-p="" aria-pressed="false">Sumar las que no están en ninguna</button>');
+ const casa=()=>{const q=nz($('#cq').value.trim()),l=CK.filter(k=>(sin||F[k].p||enc(k))&&(!con.size||(F[k].p||[]).some(p=>con.has(p[0])))&&nz([F[k].t,F[k].g,F[k].d,F[k].y].join(' ')).includes(q)),n=CK.filter(k=>F[k].p).length;
+  $('#cw').innerHTML=l.map(k=>card(k,sub(k))).join('');$('#cno').hidden=!!l.length;$('#cn').textContent=`De las ${CK.length} películas del catálogo, ${n} ${n===1?'está':'están'} hoy en alguna plataforma por suscripción en la Argentina.`};
+ $('#cf').onclick=x=>{const b=x.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;if(p){con.has(p)?con.delete(p):con.add(p);b.setAttribute('aria-pressed',con.has(p))}else{sin=!sin;b.setAttribute('aria-pressed',sin)}casa()};
+ $('#cq').oninput=casa;$('#me').onclick=()=>{view(4);scrollTo(0,0)};casa()}
 wall();cine();
 }
 </script>

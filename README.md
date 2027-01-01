@@ -92,6 +92,28 @@ tarjeta muestra «Ver en Letterboxd» (`letterboxd.com/tmdb/<id>/`) y «TMDb»; 
 - **Atribución:** el pie dice «Datos de películas: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.»
   cuando hay datos de TMDb. Falta incorporar el logo oficial (hoy es un enlace de texto).
 
+## Catálogo «En casa» (`carteleras/catalogo.py`)
+
+Vista «Veo en casa» de la pantalla jpelis: películas que no dependen de la cartelera y en qué plataforma por
+suscripción están en la Argentina (datos de JustWatch vía TMDb). Primera versión: la semilla es una watchlist
+exportada de Letterboxd.
+
+- **Semilla:** `data/watchlist.csv` (el `watchlist.csv` del export de Letterboxd: Date, Name, Year, Letterboxd URI).
+  Si el archivo no está, no hay catálogo y la pantalla sale como siempre. Otra ruta: `--catalogo RUTA`.
+- **Búsqueda:** por título y año con las reglas de la cartelera (título igual y año ±1). Si no aparece, un segundo
+  intento con los títulos en inglés y el año de estreno. Las series no se encuentran (solo se buscan películas).
+- **Caché** `data/catalogo-cache.json` (`--cache-catalogo`): película nueva = 1 búsqueda + 1 ficha, una sola vez.
+  Cada corrida vuelve a pedir la ficha de hasta 60 entradas con más de 7 días (las plataformas cambian); lo no
+  encontrado se reintenta a los 30 días. Sin `TMDB_TOKEN` se usa lo que haya en la caché. Para que la rutina no
+  repita pedidos, la caché se tiene que commitear junto con `public/index.html`.
+- **En la pantalla:** las del catálogo que también están en cartel conservan su ficha; las demás entran sin
+  horarios (`ca: 2`) y solo aparecen en «Veo en casa», con filtro por plataforma.
+- **Afiches:** por defecto, los ilustrados. Con `--afiches-tmdb` el catálogo muestra los de TMDb desde
+  `image.tmdb.org` (los carga el navegador; si uno falla queda el ilustrado). No se copian al repo.
+- **Resumen:** `catalogo=<con id>/<total> con_plataforma=<n> nuevas=<n> refrescadas=<n> pendientes=<n> sin_match=<n> pedidos_catalogo=<n>`.
+- **Prueba sin relevar salas:** `scripts/probar_catalogo.sh [--afiches] watchlist.csv datos.json` (token como en
+  `probar_tmdb.sh`; deja todo en `salida/`, que no se commitea).
+
 ## Dominios que el entorno tiene que permitir
 
 ```

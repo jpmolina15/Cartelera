@@ -193,7 +193,11 @@ def ficha(cl, mid):
             "titulo_original": _s(d.get("original_title")), "titulo_local": local,
             "anio_tmdb": _anio(d.get("release_date")),
             "vote_average": d.get("vote_average"), "vote_count": d.get("vote_count") or 0,
-            "directores": dirs, "titulos": titulos, **_extras(d)}
+            "directores": dirs, "titulos": titulos,
+            # Para el catálogo «En casa»: duración y ruta del afiche (se muestra desde image.tmdb.org, no se copia).
+            "duracion": d.get("runtime") if isinstance(d.get("runtime"), int) and d.get("runtime") > 0 else None,
+            "poster": d["poster_path"] if re.fullmatch(r"/[\w.-]+", _s(d.get("poster_path"))) else None,
+            **_extras(d)}
 
 
 GENEROS = {28: "Acción", 12: "Aventuras", 16: "Animación", 35: "Comedia", 80: "Policial", 99: "Documental", 18: "Drama",

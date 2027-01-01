@@ -205,8 +205,33 @@ def armar(dataset, notas=None):
         F[k] = {c: v for c, v in F[k].items() if v not in (None, "", [])}
         F[k].setdefault("h", {})
     orden = sorted(F, key=lambda k: (-len(F[k]["h"]), -sum(len(x.split()) for h in F[k]["h"].values() for x in h), k))
-    return {"S": salas, "F": {k: F[k] for k in orden}, "D": dias, "R": dataset["relevado"],
-            "T": any(f.get("tmdb_id") for f in films.values())}
+    F = {k: F[k] for k in orden}
+    cat = dataset.get("catalogo") or []
+    _sumar_catalogo(F, films, cat, bool(dataset.get("afiches_tmdb")))
+    return {"S": salas, "F": F, "D": dias, "R": dataset["relevado"],
+            "T": any(f.get("tmdb_id") for f in films.values()) or bool(cat)}
+
+
+def _sumar_catalogo(F, films, cat, afiches):
+    """Catálogo «En casa» (carteleras/catalogo.py). `ca`: 1 = también está en cartel, 2 = solo en el catálogo.
+    Las de cartel conservan su ficha; las demás entran sin horarios, con lo que da TMDb."""
+    en_cartel = {str(f["tmdb_id"]): k for k, f in films.items() if f.get("tmdb_id")}
+    for c in cat:
+        tid = str(c["tmdb_id"])
+        if tid in en_cartel:
+            F[en_cartel[tid]]["ca"] = 1
+            continue
+        gs = c.get("generos") or []
+        g = (gs[0] + (" y " + gs[1].lower() if len(gs) > 1 else "")) if gs else ""
+        v = dict(t=c["titulo"], g=g, d=" y ".join(c.get("directores") or []), m=c.get("duracion"), y=c.get("anio"),
+                 n=[[str(c["score"]).replace(".", ","), "de 10 en TMDB", f"https://www.themoviedb.org/movie/{tid}"]] if c.get("score") else [],
+                 e=(temas({"titulo": c["titulo"], "genero": g}) or [None])[0],
+                 lb=f"https://letterboxd.com/tmdb/{tid}/", im=c.get("imdb_id"),
+                 p=[[p["nombre"], p["url"]] for p in c.get("plataformas") or []],
+                 po=c.get("poster") if afiches else None,
+                 w=[tid, c.get("anio"), c.get("titulo_en"), c.get("titulo_original"), c.get("titulo_local")], ca=2)
+        F["cat:" + tid] = {k: x for k, x in v.items() if x not in (None, "", [])}
+        F["cat:" + tid]["h"] = {}
 
 
 def _bloque_watchlist():
