@@ -16,11 +16,11 @@ ANTES, DESPUES = run.ENVOLTURA_ANTES, run.ENVOLTURA_DESPUES
 
 
 class TestPublicar(unittest.TestCase):
-    def _correr(self, relevar):
+    def _correr(self, relevar, extra=("--diseno", "anterior")):
         tmp = pathlib.Path(tempfile.mkdtemp())
         d = _datos.crudos_4_salas()
         args = ["run.py", "--sin-puntajes", "--salida", str(tmp / "c.html"), "--json", str(tmp / "d.json"),
-                "--publicar", str(tmp / "pub")]
+                "--publicar", str(tmp / "pub"), *extra]
         out, err = io.StringIO(), io.StringIO()
         with mock.patch.object(run, "RELEVAR", relevar), mock.patch.object(run, "hoy_ba", return_value=HOY), \
                 mock.patch.object(run.cinemark, "fichas", return_value=d["fichas"]), \
@@ -37,6 +37,16 @@ class TestPublicar(unittest.TestCase):
         self.assertIn('name="viewport"', doc)
         self.assertIn('name="robots" content="noindex"', doc)
         self.assertEqual(doc[len(ANTES):-len(DESPUES)], salida)
+        self.assertNotIn("no_publicado", err)
+
+    def test_sin_opcion_publica_jpelis_entero(self):
+        rc, tmp, err = self._correr(TestRunFuentes()._fuentes(), extra=())
+        self.assertEqual(rc, 0)
+        doc = (tmp / "pub" / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(doc, (tmp / "c.html").read_text(encoding="utf-8"))
+        self.assertEqual(doc.lower().count("<!doctype html>"), 1)
+        self.assertIn('name="robots" content="noindex"', doc)
+        self.assertIn('id="lo" type="button">jpelis', doc)
         self.assertNotIn("no_publicado", err)
 
     def test_sin_funciones_no_publica(self):

@@ -263,7 +263,7 @@ class TestCorrida(unittest.TestCase):
         with mock.patch.object(run, "RELEVAR", fuentes), mock.patch.object(linda, "pedir", pedir), \
                 mock.patch.object(run, "hoy_ba", return_value=datetime.date(2026, 10, 28)), \
                 mock.patch.object(run.cinemark, "fichas", return_value=d["fichas"]), \
-                mock.patch("sys.argv", ["run.py", "--sin-puntajes", "--salida", str(tmp / "c.html"),
+                mock.patch("sys.argv", ["run.py", "--diseno", "anterior", "--sin-puntajes", "--salida", str(tmp / "c.html"),
                                         "--json", str(tmp / "d.json")]), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             run.main()

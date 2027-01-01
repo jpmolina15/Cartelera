@@ -343,8 +343,8 @@ class TestCorridaCompleta(unittest.TestCase):
         self.assertEqual(dune["titulo_local"], "Dune: Parte Tres")
         self.assertIn("tmdb_id=1/", out)
         html = (tmp / "c.html").read_text(encoding="utf-8")
-        self.assertIn("letterboxd.com/tmdb/", html)
-        self.assertIn("atribucion-tmdb", html)
+        self.assertIn("950001", html)
+        self.assertIn("not endorsed or certified by TMDB", html)
         # anti-fuga: el token no aparece en stdout, stderr, HTML, JSON ni caché
         for nombre, texto in (("stdout", out), ("stderr", err), ("html", html),
                               ("json", (tmp / "d.json").read_text(encoding="utf-8")),

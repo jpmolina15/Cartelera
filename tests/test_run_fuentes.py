@@ -23,7 +23,7 @@ class TestRunFuentes(unittest.TestCase):
     def _correr(self, relevar, hoy=HOY):
         tmp = pathlib.Path(tempfile.mkdtemp())
         out, err = io.StringIO(), io.StringIO()
-        args = ["run.py", "--sin-puntajes", "--salida", str(tmp / "c.html"), "--json", str(tmp / "d.json")]
+        args = ["run.py", "--diseno", "anterior", "--sin-puntajes", "--salida", str(tmp / "c.html"), "--json", str(tmp / "d.json")]
         d = _datos.crudos_4_salas()
         with mock.patch.object(run, "RELEVAR", relevar), mock.patch.object(run, "hoy_ba", return_value=hoy), \
                 mock.patch.object(run.cinemark, "fichas", return_value=d["fichas"]), \

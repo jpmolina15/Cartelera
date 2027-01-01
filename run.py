@@ -151,8 +151,8 @@ def main():
     ap.add_argument("--publicar", metavar="DIR", default=None,
                     help="ademas escribe DIR/index.html (documento completo para Vercel); "
                          "no escribe si no hubo salas con funciones")
-    ap.add_argument("--diseno", choices=("anterior", "jpelis"), default="anterior",
-                    help="pantalla que se genera; «jpelis» es la nueva (carteleras/vista.py)")
+    ap.add_argument("--diseno", choices=("anterior", "jpelis"), default="jpelis",
+                    help="pantalla que se genera; «jpelis» (carteleras/vista.py) es la publicada; «anterior» vuelve a la de antes")
     ap.add_argument("--sin-puntajes", action="store_true")
     ap.add_argument("--cache-tmdb", default=str(tmdb.CACHE_RUTA),
                     help="caché de ids de TMDb (se commitea; sin datos sensibles)")

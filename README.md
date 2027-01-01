@@ -41,7 +41,7 @@ puntajes no devolvió ninguno.
 
 ## Pantalla nueva (diseño jpelis)
 
-`python3 run.py --diseno jpelis --publicar public` genera la pantalla aprobada el 31/12/2026; sin la opción sigue saliendo la anterior.
+Es la que sale por defecto desde el 1/1/2027 (`python3 run.py --publicar public`). Para volver a la de antes: `--diseno anterior`.
 Para rehacerla sin relevar: `python3 -m carteleras.vista salida/datos.json salida/jpelis.html`.
 
 - `carteleras/vista.py` arma los datos (títulos legibles, temas, parecidas con su motivo) y `templates/jpelis.html` los muestra.
