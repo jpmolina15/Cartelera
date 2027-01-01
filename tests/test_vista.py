@@ -60,6 +60,9 @@ class Vista(unittest.TestCase):
             self.assertNotIn(marca, html)
         self.assertIn("cruzarWatchlist", html)
 
+    def test_firma_en_la_plantilla(self):
+        self.assertIn('Desarrollado por <a href="https://molinajp.com"', vista.PLANTILLA.read_text(encoding="utf-8"))
+
     def test_notas_del_repo(self):
         notas = json.loads(vista.NOTAS.read_text(encoding="utf-8"))
         html = vista.PLANTILLA.read_text(encoding="utf-8")
