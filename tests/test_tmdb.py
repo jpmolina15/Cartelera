@@ -85,7 +85,7 @@ class TestMatching(unittest.TestCase):
         _, _, _, api = resolver({"O": pelicula("OPPENHEIMER", director="Nolan")})
         ruta, params = [x for x in api.llamadas if x[0].startswith("/movie/")][0]
         self.assertEqual(params, {"language": "en-US",
-                                  "append_to_response": "credits,translations,alternative_titles"})
+                                  "append_to_response": "credits,translations,alternative_titles,watch/providers"})
         busq = [p for r, p in api.llamadas if r == "/search/movie"][0]
         self.assertEqual(busq["language"], "es-AR")
 

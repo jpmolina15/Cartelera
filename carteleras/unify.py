@@ -36,6 +36,9 @@ ALIAS = {
     "JUEGOS DEL HAMBRE EN LLAMAS": "LOS JUEGOS DEL HAMBRE EN LLAMAS 2013",
     "JUEGOS DEL HAMBRE SINSAJO PT 1": "LOS JUEGOS DEL HAMBRE SINSAJO 1 2014",
     "JUEGOS DEL HAMBRE SINSAJO PT 2": "LOS JUEGOS DEL HAMBRE SINSAJO 2 2015",
+    # «Amanecer en la cosecha»: cada cadena la corta en un lugar distinto.
+    "JUEGOS DEL HAMBRE AMANECER EN": "LOS JUEGOS DEL HAMBRE AMANECER",
+    "LOS JUEGOS DEL HAMBRE AMANECER EN LA COSECHA": "LOS JUEGOS DEL HAMBRE AMANECER",
     # El recital de Queen: Atlas lo acorta, Hoyts usa el título completo.
     "QUEEN LIVE IN BUDAPEST": "QUEEN BUDAPEST",
     # Atlas trunca a 30 caracteres.

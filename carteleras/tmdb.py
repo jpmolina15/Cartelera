@@ -170,7 +170,7 @@ def buscar(cl, q):
 def ficha(cl, mid):
     """movie/{id} en inglés + credits + translations -> dict plano o None."""
     status, d = cl.pedir(f"/movie/{mid}", {"language": "en-US",
-                                           "append_to_response": "credits,translations,alternative_titles"})
+                                           "append_to_response": "credits,translations,alternative_titles,watch/providers"})
     if status != 200 or not isinstance(d, dict) or not d.get("id"):
         return None
     crew = (d.get("credits") or {}).get("crew") or []
@@ -193,7 +193,24 @@ def ficha(cl, mid):
             "titulo_original": _s(d.get("original_title")), "titulo_local": local,
             "anio_tmdb": _anio(d.get("release_date")),
             "vote_average": d.get("vote_average"), "vote_count": d.get("vote_count") or 0,
-            "directores": dirs, "titulos": titulos}
+            "directores": dirs, "titulos": titulos, **_extras(d)}
+
+
+GENEROS = {28: "Acción", 12: "Aventuras", 16: "Animación", 35: "Comedia", 80: "Policial", 99: "Documental", 18: "Drama",
+           10751: "Familiar", 14: "Fantasía", 36: "Historia", 27: "Terror", 10402: "Música", 9648: "Misterio", 10749: "Romance",
+           878: "Ciencia ficción", 53: "Suspenso", 10752: "Bélica", 37: "Western"}
+EXTRAS = ("generos_tmdb", "imdb_id", "plataformas")
+
+
+def _extras(d):
+    """Géneros en castellano, id de IMDb y plataformas con suscripción en Argentina (datos de JustWatch vía TMDb)."""
+    ar = (((d.get("watch/providers") or {}).get("results") or {}).get("AR") or {})
+    url = ar.get("link") or ""
+    vistas = dict.fromkeys(_s(p.get("provider_name")) for p in ar.get("flatrate") or [] if isinstance(p, dict))
+    imdb = _s(d.get("imdb_id"))
+    return {"generos_tmdb": [GENEROS[g["id"]] for g in d.get("genres") or [] if isinstance(g, dict) and g.get("id") in GENEROS],
+            "imdb_id": imdb if re.fullmatch(r"tt\d+", imdb) else None,
+            "plataformas": [{"nombre": n, "url": url} for n in vistas if n] if url.startswith("https://") else []}
 
 
 def _score(info):
@@ -207,7 +224,8 @@ def _resultado(info, verif, entrada=None):
     return {"tmdb_id": info["tmdb_id"], "titulo_original": info["titulo_original"],
             "titulo_local": info["titulo_local"], "titulo_en": info["titulo_en"],
             "anio_tmdb": info["anio_tmdb"], "score": _score(info),
-            "votos": info.get("vote_count") or 0, "verif": verif}
+            "votos": info.get("vote_count") or 0, "verif": verif,
+            **{c: info.get(c) for c in EXTRAS}}
 
 
 # ---------------------------------------------------------------- matching

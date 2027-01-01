@@ -14,7 +14,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from carteleras import http, tmdb, unify
+from carteleras import http, tmdb, unify, vista
 from carteleras import salas as salas_mod
 from carteleras.render import render
 from carteleras.sources import atlas, cinemark, linda, multiplex, rt, showcase, unica
@@ -132,12 +132,12 @@ ENVOLTURA_ANTES = ('<!doctype html><html lang="es"><head><meta charset="utf-8">'
 ENVOLTURA_DESPUES = "\n</body></html>\n"
 
 
-def publicar(html, carpeta):
+def publicar(html, carpeta, completo=False):
     """Escribe carpeta/index.html: documento completo que envuelve el HTML de la corrida.
-    Devuelve los bytes escritos. Se escribe al final para no dejar un archivo a medias."""
+    `completo`: el HTML ya es un documento entero (diseño jpelis). Devuelve los bytes escritos. Se escribe al final para no dejar un archivo a medias."""
     destino = pathlib.Path(carpeta)
     destino.mkdir(parents=True, exist_ok=True)
-    doc = ENVOLTURA_ANTES + html + ENVOLTURA_DESPUES
+    doc = html if completo else ENVOLTURA_ANTES + html + ENVOLTURA_DESPUES
     tmp = destino / "index.html.tmp"
     tmp.write_text(doc, encoding="utf-8")
     tmp.replace(destino / "index.html")
@@ -151,6 +151,8 @@ def main():
     ap.add_argument("--publicar", metavar="DIR", default=None,
                     help="ademas escribe DIR/index.html (documento completo para Vercel); "
                          "no escribe si no hubo salas con funciones")
+    ap.add_argument("--diseno", choices=("anterior", "jpelis"), default="anterior",
+                    help="pantalla que se genera; «jpelis» es la nueva (carteleras/vista.py)")
     ap.add_argument("--sin-puntajes", action="store_true")
     ap.add_argument("--cache-tmdb", default=str(tmdb.CACHE_RUTA),
                     help="caché de ids de TMDb (se commitea; sin datos sensibles)")
@@ -209,7 +211,8 @@ def main():
                 score=v["score"], tmdb=v["tmdb_id"], tmdb_id=v["tmdb_id"],
                 match=v["titulo_local"] or v["titulo_en"], verif=v["verif"],
                 titulo_original=v["titulo_original"], titulo_local=v["titulo_local"],
-                titulo_en=v["titulo_en"], anio_tmdb=v["anio_tmdb"] or None)
+                titulo_en=v["titulo_en"], anio_tmdb=v["anio_tmdb"] or None,
+                **{c: v.get(c) for c in tmdb.EXTRAS})
         if token and not tstats["invalido"]:
             tmdb.guardar_cache(cache, args.cache_tmdb)
         if args.diagnostico and token and not tstats["invalido"] and tstats["sin_match_claves"]:
@@ -244,7 +247,12 @@ def main():
         json.dumps(dataset, ensure_ascii=False, indent=1), encoding="utf-8")
     render_ok = True
     try:
-        n = render(dataset, args.salida)
+        if args.diseno == "jpelis":
+            html = vista.pagina(dataset)
+            pathlib.Path(args.salida).write_text(html, encoding="utf-8")
+            n = len(html)
+        else:
+            n = render(dataset, args.salida)
     except Exception as e:
         if not args.publicar:
             raise
@@ -274,7 +282,8 @@ def main():
     print(f"html={args.salida} bytes={n}")
     if args.publicar:
         if render_ok and any(v > 0 for v in por_sala.values()):
-            nb = publicar(pathlib.Path(args.salida).read_text(encoding="utf-8"), args.publicar)
+            nb = publicar(pathlib.Path(args.salida).read_text(encoding="utf-8"), args.publicar,
+                          completo=args.diseno == "jpelis")
             print(f"publicado={pathlib.Path(args.publicar) / 'index.html'} bytes={nb}")
         else:
             print("ATENCION no_publicado", file=sys.stderr)

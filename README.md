@@ -39,6 +39,18 @@ pedidos HTTP y duración) y escribe en stderr `ATENCION sin_datos=<ids de sala>`
 si alguna quedó en cero, o `ATENCION sin_puntajes=<tmdb|rt>` si un proveedor de
 puntajes no devolvió ninguno.
 
+## Pantalla nueva (diseño jpelis)
+
+`python3 run.py --diseno jpelis --publicar public` genera la pantalla aprobada el 31/12/2026; sin la opción sigue saliendo la anterior.
+Para rehacerla sin relevar: `python3 -m carteleras.vista salida/datos.json salida/jpelis.html`.
+
+- `carteleras/vista.py` arma los datos (títulos legibles, temas, parecidas con su motivo) y `templates/jpelis.html` los muestra.
+- `data/notas.json`: lo escrito a mano por película (críticas, género, Letterboxd, IMDb, plataforma, afiche dibujado). Es opcional: sin
+  notas la ficha se arma sola. Los puntajes nunca van ahí, porque cambian.
+- Afiches: 15 dibujados a mano; el resto se dibuja solo según el tema y el título. No se usan afiches oficiales.
+- Las funciones de hoy que ya empezaron y los días pasados no se muestran. Letterboxd va como enlace, sin número: no deja leer sus puntajes.
+- Con `TMDB_TOKEN` se suman puntaje de TMDB, géneros, plataformas en la Argentina y el filtro «Mis guardadas» de Letterboxd.
+
 ## De dónde sale cada dato
 
 | Sala | Fuente | Cómo |
